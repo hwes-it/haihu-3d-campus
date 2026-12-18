@@ -273,17 +273,18 @@ const rand = (a, b) => a + Math.random() * (b - a);
 }
 // 道路與廣場（灰 / 米色鋪面）
 const PAVEMENT = 0xd9cfb8, ROAD = 0x9aa0a6;
-scene.add(flatPlane(158, 7, ROAD, 3, -49.5, 0.03));          // 北側校門前道路
+scene.add(flatPlane(170, 8.5, 0x5a5f64, 3, -57.5, 0.03));     // 校門外道路（海湖東路）
 scene.add(flatPlane(7, 96, PAVEMENT, 42, -6, 0.03));         // B 棟前走廊道
 scene.add(flatPlane(96, 6, PAVEMENT, 4, 34.8, 0.03));        // C 棟前 / 球場南道
 scene.add(flatPlane(9, 92, PAVEMENT, 12, -6, 0.025));        // 球場東側廣場道
 scene.add(flatPlane(7, 104, ROAD, -44, -2, 0.03));           // 活動中心前車道
-scene.add(flatPlane(17, 78, 0xe6dcc4, 67.5, -8, 0.028));     // 前庭 A/B
+scene.add(flatPlane(19, 62, 0xe6dcc4, 67.5, 2, 0.028));      // 前庭／東側庭園
 scene.add(flatPlane(30, 30, 0xe6dcc4, 63, 40, 0.028));       // 前庭 C
 scene.add(flatPlane(34, 14, PAVEMENT, -57, 33, 0.025));      // 活動中心外圍空地
 // 道路標線
-for (let x = -70; x <= 76; x += 6) scene.add(flatPlane(3, 0.35, 0xffffff, x, -49.5, 0.045));
+for (let x = -76; x <= 82; x += 7) scene.add(flatPlane(3.6, 0.34, 0xf7d154, x, -57.5, 0.045)); // 黃色中心線
 
+const flags = [];   // 會飄動的旗幟（動畫用，提前宣告）
 /* ---------- 綜合球場（跑道＋草地＋司令台） ---------- */
 function roundedRectPath(w, l, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -l / 2;
@@ -307,9 +308,24 @@ const TRACK = { x: -18, z: -4 };
   track.rotation.x = -Math.PI / 2; track.position.set(TRACK.x, 0.05, TRACK.z);
   track.receiveShadow = true; scene.add(track);
 
-  const infield = new THREE.Mesh(new THREE.ShapeGeometry(roundedRectPath(29, 62, 14.5), 36), MAT(0x4da33f, { roughness: 1 }));
+  const apronShape = roundedRectPath(47, 79, 23.5);              // 綠色外圈
+  apronShape.holes.push(roundedRectPath(42, 74, 21));
+  const apron = new THREE.Mesh(new THREE.ShapeGeometry(apronShape, 36), MAT(0x2fa36b, { roughness: 1 }));
+  apron.rotation.x = -Math.PI / 2; apron.position.set(TRACK.x, 0.04, TRACK.z);
+  apron.receiveShadow = true; scene.add(apron);
+  const blueShape = roundedRectPath(29, 62, 14.5);               // 藍色內圈
+  blueShape.holes.push(roundedRectPath(24.6, 57.6, 12.3));
+  const blueRing = new THREE.Mesh(new THREE.ShapeGeometry(blueShape, 36), MAT(0x35a7e8, { roughness: 1 }));
+  blueRing.rotation.x = -Math.PI / 2; blueRing.position.set(TRACK.x, 0.052, TRACK.z);
+  blueRing.receiveShadow = true; scene.add(blueRing);
+  const infield = new THREE.Mesh(new THREE.ShapeGeometry(roundedRectPath(24.6, 57.6, 12.3), 36), MAT(0x8fce6e, { roughness: 1 }));
   infield.rotation.x = -Math.PI / 2; infield.position.set(TRACK.x, 0.045, TRACK.z);
   infield.receiveShadow = true; scene.add(infield);
+  for (const cz of [-17, 12]) {                                  // 紅／藍球場
+    scene.add(flatPlane(19, 13, 0x2f7fd0, TRACK.x, TRACK.z + cz, 0.058));
+    scene.add(flatPlane(16.5, 10.5, 0xd95f4b, TRACK.x, TRACK.z + cz, 0.064));
+    scene.add(flatPlane(16.5, 0.32, 0xffffff, TRACK.x, TRACK.z + cz, 0.07));
+  }
 
   // 跑道分道線（6 道）
   for (let i = 0; i <= 6; i++) {
@@ -338,15 +354,73 @@ const TRACK = { x: -18, z: -4 };
     const bar = cyl(0.09, 0.09, 6.2, 0xffffff, 0, 2.4, 0); bar.rotation.z = Math.PI / 2; goal.add(bar);
     goal.position.set(TRACK.x, 0, TRACK.z + dz); scene.add(goal);
   }
-  // 司令台
+  // 司令台（藍色波浪飾邊＋LED 螢幕＋WELCOME TO HAIHU 壁畫＋國旗）
   const stage = new THREE.Group();
-  stage.add(box(7, 1.1, 11, 0xb0bec5, 0, 0.55, 0));
-  stage.add(box(7.6, 0.35, 11.6, 0x78909c, 0, 1.25, 0));
-  for (const dz of [-4.6, 4.6]) stage.add(cyl(0.16, 0.16, 4.4, 0x546e7a, 3.1, 3.3, dz));
-  const roof = box(8.4, 0.3, 12.4, 0x1565c0, 0.4, 5.6, 0); roof.rotation.z = 0.06; stage.add(roof);
+  stage.add(box(7, 1.15, 12, 0xd7ccc8, 0, 0.57, 0));
+  for (let i = 0; i < 3; i++) stage.add(box(1.0, 0.32, 9.5, 0xbcaaa4, -3.9 - i * 0.95, 0.88 - i * 0.3, 0));
+  const muralStage = canvasTexture(1024, 360, (g, w, h) => {
+    g.fillStyle = "#f7e8c9"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#37474f"; g.textAlign = "center";
+    g.font = "900 54px Georgia,serif"; g.fillText("WELCOME TO HAIHU", w / 2, 62);
+    const cols = ["#ef5350", "#42a5f5", "#66bb6a", "#ffb300", "#ab47bc"];
+    for (let i = 0; i < 5; i++) {
+      const cx = 150 + i * 185;
+      g.fillStyle = cols[i]; g.fillRect(cx - 72, 96, 144, 220);
+      g.fillStyle = "#263238";
+      g.beginPath(); g.arc(cx, 168, 30, 0, Math.PI * 2); g.fill();
+      g.fillRect(cx - 17, 196, 34, 82);
+      g.save(); g.translate(cx, 215); g.rotate(i % 2 ? 0.8 : -0.8); g.fillRect(-62, -11, 124, 22); g.restore();
+    }
+  });
+  const backWall = box(0.7, 4.6, 11.6, 0x8d6e63, 3.15, 3.35, 0); stage.add(backWall);
+  const muralPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 4.4),
+    new THREE.MeshStandardMaterial({ map: muralStage, roughness: 0.9 }));
+  muralPlane.position.set(2.78, 3.35, 0); muralPlane.rotation.y = -Math.PI / 2; stage.add(muralPlane);
+  for (const dz of [-5.4, 5.4]) stage.add(box(0.85, 5.6, 0.85, 0x1565c0, 3.15, 2.8, dz));
+  const waveTrimTex = canvasTexture(1024, 150, (g, w, h) => {
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#1565c0"; g.lineWidth = 17; g.lineCap = "round";
+    for (const yy of [42, 92]) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 14) {
+        const y = yy + Math.sin(x / 72) * 17;
+        x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  });
+  stage.add(box(0.9, 1.35, 12.4, 0xffffff, 3.15, 6.35, 0));
+  const trimPlane = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 1.35),
+    new THREE.MeshStandardMaterial({ map: waveTrimTex, roughness: 0.9 }));
+  trimPlane.position.set(2.68, 6.35, 0); trimPlane.rotation.y = -Math.PI / 2; stage.add(trimPlane);
+  stage.add(box(0.5, 1.5, 7.6, 0x111418, 2.85, 6.3, 0));          // LED 螢幕
+  const canopyStage = box(8.6, 0.28, 12.8, 0xeceff1, 0.2, 5.55, 0);
+  canopyStage.rotation.z = 0.05; stage.add(canopyStage);
+  for (const dz of [-5.6, 5.6]) stage.add(cyl(0.17, 0.17, 4.5, 0x546e7a, -3.4, 3.3, dz));
   const stageSign = makeTextSprite("司令台", "", "#0d47a1", 4.2);
-  stageSign.position.set(-3.9, 3.4, 0); stage.add(stageSign);
+  stageSign.position.set(-1.5, 8.1, 0); stage.add(stageSign);
   stage.position.set(9, 0, -2); scene.add(stage);
+  // 國旗旗桿（司令台旁）
+  const pole = cyl(0.09, 0.13, 13, 0xcfd8dc, 14.5, 6.5, -9.5, 10, { metalness: 0.5 });
+  scene.add(pole);
+  const rocTex = canvasTexture(480, 320, (g, w, h) => {
+    g.fillStyle = "#d21034"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#000095"; g.fillRect(0, 0, w / 2, h / 2);
+    g.fillStyle = "#ffffff";
+    g.beginPath(); g.arc(w / 4, h / 4, 34, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      g.save(); g.translate(w / 4, h / 4); g.rotate(a);
+      g.beginPath(); g.moveTo(0, -62); g.lineTo(11, -34); g.lineTo(-11, -34); g.fill(); g.restore();
+    }
+    g.fillStyle = "#000095"; g.beginPath(); g.arc(w / 4, h / 4, 25, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 4, h / 4, 19, 0, Math.PI * 2); g.fill();
+  });
+  const rocGeo = new THREE.PlaneGeometry(3.4, 2.27, 12, 6);
+  const rocFlag = new THREE.Mesh(rocGeo, new THREE.MeshStandardMaterial({ map: rocTex, side: THREE.DoubleSide }));
+  rocFlag.position.set(16.28, 11.9, -9.5);
+  rocFlag.userData.base = rocGeo.attributes.position.array.slice();
+  scene.add(rocFlag); flags.push(rocFlag);
 }
 
 /* ---------- 文字標籤 Sprite ---------- */
@@ -378,7 +452,15 @@ function makeTextSprite(main, sub, accent = "#0d47a1", width = 6.6) {
 function facadeTexture(base, trim, cols, floors) {
   return canvasTexture(1024, 256 * floors, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(150,125,95,.35)"; g.lineWidth = 2;      // 米黃磁磚格線
+    for (let ty = 0; ty <= h; ty += 32) { g.beginPath(); g.moveTo(0, ty); g.lineTo(w, ty); g.stroke(); }
+    for (let tx = 0; tx <= w; tx += 64) { g.beginPath(); g.moveTo(tx, 0); g.lineTo(tx, h); g.stroke(); }
     const fh = h / floors, cw = w / cols;
+    g.fillStyle = "#8e3b34";                                       // 紅棕色柱列
+    for (let cix = 0; cix <= cols; cix++) g.fillRect(cix * cw - 13, 0, 26, h);
+    g.fillStyle = "#1565c0"; g.fillRect(0, h - fh * 0.34, w, fh * 0.34); // 一樓藍色磁磚下段
+    g.fillStyle = "rgba(255,255,255,.35)";
+    for (let tx = 0; tx <= w; tx += 42) g.fillRect(tx, h - fh * 0.34, 3, fh * 0.34);
     for (let f = 0; f < floors; f++) {
       const y0 = f * fh;
       g.fillStyle = trim; g.fillRect(0, y0 + fh - 14, w, 14);           // 樓層帶
@@ -439,9 +521,9 @@ function makeBuilding({ name, cx, cz, w, d, floors, base, trim, roofColor, awnin
 }
 
 // A / B / C 三棟
-makeBuilding({ name: "A 棟", cx: 30, cz: -38, w: 38, d: 12, floors: 3, base: "#fff3d6", trim: "#ef6c00", roofColor: "#d84315", sign: "A 棟" });
-makeBuilding({ name: "B 棟", cx: 52, cz: 2, w: 12, d: 64, floors: 2, base: "#e0f2f1", trim: "#00897b", roofColor: "#00695c", sign: "B 棟" });
-makeBuilding({ name: "C 棟", cx: 10, cz: 44, w: 64, d: 12, floors: 2, base: "#ffe3ec", trim: "#c2185b", roofColor: "#ad1457", sign: "C 棟" });
+makeBuilding({ name: "A 棟", cx: 30, cz: -38, w: 38, d: 12, floors: 3, base: "#f3ead8", trim: "#8e3b34", roofColor: "#a1887f", sign: "A 棟" });
+makeBuilding({ name: "B 棟", cx: 52, cz: 2, w: 12, d: 64, floors: 2, base: "#f3ead8", trim: "#8e3b34", roofColor: "#a1887f", sign: "B 棟" });
+makeBuilding({ name: "C 棟", cx: 10, cz: 44, w: 64, d: 12, floors: 2, base: "#f3ead8", trim: "#8e3b34", roofColor: "#a1887f", sign: "C 棟" });
 // 西側與周邊建築
 makeBuilding({ name: "學生活動中心", cx: -58, cz: 10, w: 24, d: 38, floors: 2, base: "#dbeafe", trim: "#1565c0", roofColor: "#0d47a1", sign: "學生活動中心" });
 makeBuilding({ name: "海湖村活動中心", cx: -58, cz: -38, w: 24, d: 22, floors: 2, base: "#fff8e1", trim: "#f9a825", roofColor: "#ef6c00", sign: "海湖村活動中心" });
@@ -488,7 +570,8 @@ for (const p of allPlaces) {
     label.position.set(pos.x - 3.4, pos.labelY - 1.15, pos.z + pos.labelOff);
   } else if (isLandmark && typeof p.x === "number") {
     label = makeTextSprite(p.name, "", "#8d6e00", p.name === "孔子銅像" ? 5.6 : 5);
-    label.position.set(pos.x, pos.labelY + 1.6, pos.z);
+    const lift = p.name === "孔子銅像" ? 4.6 : p.name === "涼亭" ? 5.6 : 1.6;
+    label.position.set(pos.x, pos.labelY + lift, pos.z);
   } else {
     label = makeTextSprite(p.code || p.name, p.code ? p.name : "", BUILDING_COLOR[p.building] || "#8d6e00",
       p.building === "A" ? 8.2 : 6.7);
@@ -514,165 +597,641 @@ function awning(w, x, y, z, color, rotY = 0) {
 for (let f = 1; f <= 3; f++) awning(37, 30, f * FLOOR_H - 0.15, -31.2, 0xffb74d);
 for (let f = 1; f <= 2; f++) awning(63, 10, f * FLOOR_H - 0.15, 37.2, 0xf48fb1);
 for (let f = 1; f <= 2; f++) awning(63, 45.2, f * FLOOR_H - 0.15, 2, 0x4db6ac, Math.PI / 2);
+/* ---------- 文化走廊（B 棟東側：磨石子地＋黃線＋棚頂＋教務園地公佈欄） ---------- */
+{
+  const terraTex = canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = "#cfd2d0"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = ["#aeb4b2", "#e4e7e5", "#8f9794"][i % 3];
+      g.fillRect(Math.random() * w, Math.random() * h, 2.6, 2.6);
+    }
+    g.strokeStyle = "rgba(90,95,92,.5)"; g.lineWidth = 3;
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke(); }
+  });
+  terraTex.wrapS = terraTex.wrapT = THREE.RepeatWrapping; terraTex.repeat.set(1, 16);
+  const corridorFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 62),
+    new THREE.MeshStandardMaterial({ map: terraTex, roughness: 0.9 }));
+  corridorFloor.rotation.x = -Math.PI / 2; corridorFloor.position.set(59.8, 0.05, 2);
+  corridorFloor.receiveShadow = true; scene.add(corridorFloor);
+  for (let z = -27; z <= 31; z += 4) scene.add(flatPlane(0.34, 2.4, 0xf7c948, 60.1, z, 0.065)); // 黃線
+  const corrRoof = box(4.1, 0.24, 63, 0xe8e2d4, 59.9, 3.55, 2); scene.add(corrRoof);
+  for (let z = -28; z <= 32; z += 8) scene.add(cyl(0.14, 0.14, 3.5, 0xb0bec5, 61.55, 1.75, z, 10));
+  for (let z = -24; z <= 28; z += 10.5) scene.add(box(0.65, 0.95, 1.5, 0xeceff1, 58.35, 2.75, z)); // 冷氣室外機
+  // 教務園地公佈欄（藍色馬賽克牆面，大辦公室 B105 旁）
+  const boardTex = canvasTexture(1024, 620, (g, w, h) => {
+    g.fillStyle = "#2e5f9e"; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 34) for (let x = 0; x < w; x += 34) {
+      g.fillStyle = ["#356fae", "#274f82", "#7fa8c9", "#dfe9f2"][(x / 34 + y / 34) % 4];
+      g.fillRect(x + 2, y + 2, 30, 30);
+    }
+    g.fillStyle = "#f2f7ee"; g.beginPath(); g.roundRect(46, 46, w - 92, h - 92, 42); g.fill();
+    g.fillStyle = "#263238"; g.textAlign = "center";
+    g.font = "900 92px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    g.fillText("教 務 園 地", w / 2, 150);
+    for (let i = 0; i < 6; i++) {
+      const px = 110 + (i % 3) * 290, py = 205 + Math.floor(i / 3) * 190;
+      g.fillStyle = "#ffffff"; g.fillRect(px, py, 240, 150);
+      g.strokeStyle = "#90a4ae"; g.lineWidth = 4; g.strokeRect(px, py, 240, 150);
+      g.fillStyle = ["#ef9a9a", "#90caf9", "#a5d6a7"][i % 3]; g.fillRect(px, py, 240, 38);
+      g.fillStyle = "#b0bec5";
+      for (let ln = 0; ln < 4; ln++) g.fillRect(px + 22, py + 62 + ln * 22, 196 - ln * 26, 9);
+    }
+  });
+  scene.add(box(0.32, 3.1, 5.2, 0x2e5f9e, 58.2, 1.95, 6));
+  const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.1),
+    new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.85 }));
+  boardFace.position.set(58.38, 1.95, 6); boardFace.rotation.y = Math.PI / 2; scene.add(boardFace);
+  // 彩色壁畫直幅（B 棟西南角）
+  const bannerTex = canvasTexture(420, 1024, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#29b6f6"); grad.addColorStop(0.6, "#1565c0"); grad.addColorStop(1, "#0d47a1");
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#ffd54f"; g.beginPath(); g.arc(w / 2, 150, 72, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 15; g.lineCap = "round";
+    for (let r = 0; r < 5; r++) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const y = 330 + r * 128 + Math.sin(x / 62 + r * 1.6) * 26;
+        x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.fillStyle = "#ffffff"; g.textAlign = "center";
+    g.font = "900 92px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    g.fillText("海湖", w / 2, 540); g.fillText("國小", w / 2, 660);
+  });
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 8.2),
+    new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.85 }));
+  banner.position.set(45.85, 4.4, 29); banner.rotation.y = -Math.PI / 2; scene.add(banner);
+}
 
 /* ============================================================
-   地標位置常數（要調整位置改這裡即可）
-   前庭軸線（南→北）：涼亭 → 孔子銅像 → 校門；警衛室在花台起始端旁
+   入口廣場（依實景照片）：校門 → 孔子銅像／警衛室 → 遮棚走道 → 涼亭
+   東側：海豚波浪牆＋警衛室＋車道；西側：帆船紀念碑＋校名牆
    ============================================================ */
 const LAYOUT = {
-  gate:    { x: 67, z: -52 },   // 校門（東北側，孔子銅像往前）
-  spawn:   { x: 67, z: -45 },   // 角色出生點（校門內）
-  guard:   { x: 71.5, z: -40 }, // 警衛室（花台起始端旁）
-  statue:  { x: 66, z: -14 },   // 孔子銅像（涼亭旁，同步 rooms.js 地標）
-  pavilion:{ x: 68, z: -2 },    // 涼亭
-  pond:    { x: 68, z: 14 },    // 水生植物池
-  flowerBedEast: { x: 75.5, z0: -44, z1: 24 }, // 東側花台（起始端在北邊近校門）
+  gate:    { x: 54, z: -52 },   // 校門中心（與孔子銅像同軸）
+  spawn:   { x: 54, z: -45.5 }, // 角色出生點（校門內，面對孔子銅像）
+  guard:   { x: 64, z: -45 },   // 警衛室（海豚牆後、車道旁）
+  statue:  { x: 54, z: -35 },   // 孔子銅像（校門正前方，同步 rooms.js）
+  pavilion:{ x: 68, z: -18 },   // 涼亭（遮棚走道盡頭）
+  pond:    { x: 68, z: 20 },    // 水生植物池（東側庭園南端）
+  flowerBedEast: { x: 61.8, z0: -24, z1: 26 }, // 文化走廊旁磚砌花台
 };
 
-/* ---------- 校門：帆形門＋海豚牆＋校名 ---------- */
+/* --- 共用小工具：花崗岩／磁磚貼圖、海豚剪影 --- */
+function graniteTexture(base = "#cfd4d6", speck = ["#9aa3a8", "#e8ecec", "#7d868c"]) {
+  return canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14000; i++) {
+      g.fillStyle = speck[i % speck.length];
+      g.fillRect(Math.random() * w, Math.random() * h, 2.4, 2.4);
+    }
+  });
+}
+function tileTexture(base, grout, tw = 42, th = 21) {
+  return canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    g.strokeStyle = grout; g.lineWidth = 2;
+    for (let y = 0; y <= h; y += th) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let r = 0; r < h / th; r++)
+      for (let x = (r % 2) * tw / 2; x <= w; x += tw) {
+        g.beginPath(); g.moveTo(x, r * th); g.lineTo(x, r * th + th); g.stroke();
+      }
+  });
+}
+function drawDolphin(g, x, y, s, flip = 1, leap = false, color = "#37474f") {
+  g.save(); g.translate(x, y); g.scale(flip * s, s); if (leap) g.rotate(-0.9);
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(-52, 6);
+  g.quadraticCurveTo(-30, -22, 8, -26);          // 背
+  g.quadraticCurveTo(26, -38, 34, -52);          // 背鰭
+  g.quadraticCurveTo(38, -34, 30, -24);
+  g.quadraticCurveTo(52, -16, 66, -26);          // 尾柄上
+  g.quadraticCurveTo(58, -8, 68, 4);             // 尾鰭
+  g.quadraticCurveTo(50, 2, 34, 8);
+  g.quadraticCurveTo(18, 22, -6, 20);            // 腹
+  g.quadraticCurveTo(-2, 34, -14, 40);           // 胸鰭
+  g.quadraticCurveTo(-22, 26, -38, 18);
+  g.quadraticCurveTo(-58, 14, -52, 6);           // 吻
+  g.fill();
+  g.fillStyle = "#d7c9a3";                        // 淺色腹部馬賽克
+  g.beginPath(); g.ellipse(2, 10, 30, 9, 0.12, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(-38, -4, 3.4, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+function dolphinPanel(w, h, draw) {
+  const tex = canvasTexture(1024, Math.round(1024 * h / w), (g, cw, ch) => {
+    g.clearRect(0, 0, cw, ch); draw(g, cw, ch);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9 }));
+  return m;
+}
+
+/* --- 入口廣場鋪面（圖案地磚）＋校門外道路 --- */
+{
+  const plazaTex = canvasTexture(512, 512, (g, w, h) => {
+    const cols = ["#d8cfc0", "#cbb9a4", "#e2d9cb", "#b98d72"];
+    const t = 64;
+    for (let y = 0; y < h / t; y++) for (let x = 0; x < w / t; x++) {
+      g.fillStyle = cols[(x + y * 2) % cols.length]; g.fillRect(x * t, y * t, t, t);
+      g.strokeStyle = "rgba(90,75,60,.45)"; g.strokeRect(x * t, y * t, t, t);
+    }
+  });
+  plazaTex.wrapS = plazaTex.wrapT = THREE.RepeatWrapping; plazaTex.repeat.set(9, 6);
+  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(38, 24),
+    new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 1 }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.set(56, 0.045, -41);
+  plaza.receiveShadow = true; scene.add(plaza);
+}
+
+/* ---------- 校門（依實景：左海豚波浪牆／中彩繪門／右帆船碑） ----------
+   站在校外往校內看（往南）：左手邊＝東側海豚牆與車道，右手邊＝西側帆船 */
 {
   const { x: gx, z: gz } = LAYOUT.gate;
   const gate = new THREE.Group();
-  gate.add(box(1.4, 6.4, 1.4, 0x1565c0, -6.5, 3.2, 0));
-  gate.add(box(1.4, 6.4, 1.4, 0x1565c0, 6.5, 3.2, 0));
-  gate.add(box(15.5, 1.1, 1.6, 0x0d47a1, 0, 6.6, 0));
-  // 帆形裝飾
-  const sail = new THREE.Shape();
-  sail.moveTo(0, 0); sail.quadraticCurveTo(3.4, 2.6, 0.4, 6.2); sail.quadraticCurveTo(-0.6, 3, 0, 0);
-  const sailMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sail, { depth: 0.35, bevelEnabled: false }),
-    MAT(0xffffff, { side: THREE.DoubleSide }));
-  sailMesh.position.set(-6.2, 6.9, -0.18); sailMesh.castShadow = true; gate.add(sailMesh);
-  const sail2 = sailMesh.clone(); sail2.material = MAT(0x29b6f6, { side: THREE.DoubleSide });
-  sail2.scale.set(0.72, 0.72, 1); sail2.position.set(5.2, 6.9, -0.18); gate.add(sail2);
-  // 校名招牌
-  const signTex = canvasTexture(1024, 200, (g, w, h) => {
-    g.fillStyle = "#0d47a1"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#ffd54f"; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
-    g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "900 108px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
-    g.fillText("海 湖 國 小", w / 2, h / 2 + 4);
-  });
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(11, 2.1, 0.4),
-    [MAT(0x0d47a1), MAT(0x0d47a1), MAT(0x0d47a1), MAT(0x0d47a1),
-     new THREE.MeshStandardMaterial({ map: signTex }), new THREE.MeshStandardMaterial({ map: signTex })]);
-  sign.position.set(0, 5.1, 0); sign.castShadow = true; gate.add(sign);
-  // 海豚牆（兩側矮牆＋海豚剪影）
-  const dolphin = new THREE.Shape();
-  dolphin.moveTo(0, 0.5);
-  dolphin.quadraticCurveTo(0.7, 1.5, 1.9, 1.45);          // 背
-  dolphin.quadraticCurveTo(2.5, 1.4, 2.9, 1.75);          // 尾鰭上
-  dolphin.quadraticCurveTo(2.75, 1.1, 2.95, 0.75);        // 尾鰭下
-  dolphin.quadraticCurveTo(2.2, 0.95, 1.7, 0.7);          // 腹
-  dolphin.quadraticCurveTo(1.45, 0.25, 1.1, 0.35);        // 胸鰭
-  dolphin.quadraticCurveTo(0.55, 0.15, 0, 0.5);           // 嘴
-  for (const side of [-1, 1]) {
-    gate.add(box(9, 1.7, 0.7, 0xe3f2fd, side * 12, 0.85, 0));
-    gate.add(box(9, 0.3, 0.95, 0x29b6f6, side * 12, 1.85, 0));
-    for (let i = 0; i < 2; i++) {
-      const d = new THREE.Mesh(new THREE.ExtrudeGeometry(dolphin, { depth: 0.18, bevelEnabled: false }),
-        MAT(i ? 0x0288d1 : 0x29b6f6));
-      d.scale.setScalar(1.15);
-      d.position.set(side * 12 - 3.4 + i * 3.8, 0.35 + (i ? 0.25 : 0), side > 0 ? 0.38 : 0.38);
-      if (side < 0) d.rotation.y = Math.PI, d.position.x = side * 12 + 3.4 - i * 3.8;
-      gate.add(d);
+  const granite = new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.95 });
+  const graniteDark = MAT(0x546e7a, { roughness: 0.95 });
+
+  /* 中央電動門：金屬欄杆＋彩繪面板（海浪／海豚／風車／孩童／校徽） */
+  const muralTex = canvasTexture(1536, 420, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#e3f6fd"); grad.addColorStop(0.55, "#8fd8f8"); grad.addColorStop(1, "#1e88c7");
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#7ec850"; g.fillRect(0, h - 46, w, 46);                    // 草地
+    for (const [wx, s] of [[150, 1], [330, 0.75], [1230, 0.85]]) {           // 風力發電機
+      g.strokeStyle = "#ffffff"; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(wx, h - 40); g.lineTo(wx, h - 210 * s); g.stroke();
+      for (let i = 0; i < 3; i++) {
+        const a = i / 3 * Math.PI * 2 + 0.6;
+        g.beginPath(); g.moveTo(wx, h - 210 * s);
+        g.lineTo(wx + Math.cos(a) * 78 * s, h - 210 * s + Math.sin(a) * 78 * s); g.stroke();
+      }
     }
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 13; g.lineCap = "round";
+    for (let r = 0; r < 3; r++) {                                             // 海浪
+      g.beginPath();
+      for (let x = 0; x <= w; x += 16) {
+        const y = h - 120 - r * 52 + Math.sin(x / 130 + r * 1.7) * 22;
+        x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    drawDolphin(g, 560, h - 190, 1.5, 1, true, "#1565c0");
+    drawDolphin(g, 760, h - 150, 1.25, 1, true, "#29b6f6");
+    drawDolphin(g, 980, h - 205, 1.1, -1, true, "#0d47a1");
+    for (const [cx, skin, shirt] of [[120, "#ffd9b3", "#ef5350"], [1420, "#ffe0c7", "#ffb300"]]) { // 孩童
+      g.fillStyle = skin; g.beginPath(); g.arc(cx, h - 150, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = shirt; g.fillRect(cx - 26, h - 118, 52, 78);
+    }
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(w / 2, 118, 96, 0, Math.PI * 2); g.fill();  // 校徽圓圈
+    g.strokeStyle = "#1565c0"; g.lineWidth = 10; g.stroke();
+    drawDolphin(g, w / 2 - 8, 122, 1.05, 1, true, "#1565c0");
+    g.fillStyle = "#ffb300"; g.beginPath(); g.arc(w / 2 + 44, 66, 22, 0, Math.PI * 2); g.fill();
+  });
+  for (const sideZ of [-0.32, 0.32]) {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.5),
+      new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.85 }));
+    panel.position.set(0, 1.35, sideZ); if (sideZ < 0) panel.rotation.y = Math.PI;
+    gate.add(panel);
+  }
+  gate.add(box(12.2, 0.28, 0.5, 0x78909c, 0, 2.75, 0, { metalness: 0.6, roughness: 0.4 }));
+  for (let i = 0; i <= 24; i++)                                               // 欄杆
+    gate.add(cyl(0.045, 0.045, 1.5, 0xb0bec5, -5.9 + i * 0.49, 3.6, 0, 6, { metalness: 0.7, roughness: 0.35 }));
+  gate.add(box(12.2, 0.16, 0.3, 0x90a4ae, 0, 4.38, 0, { metalness: 0.6, roughness: 0.4 }));
+  // 門柱（花崗岩＋海豚馬賽克）
+  for (const px of [-6.6, 6.6]) {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.6, 1.3), granite);
+    pillar.position.set(px, 2.3, 0); pillar.castShadow = true; gate.add(pillar);
+    gate.add(box(1.8, 0.35, 1.6, 0x546e7a, px, 4.78, 0));
+    const dp = dolphinPanel(1.25, 3.4, (g, w, h) => drawDolphin(g, w / 2, h / 2, 2.5, 1, true));
+    dp.position.set(px, 2.25, -0.68); dp.rotation.y = Math.PI; gate.add(dp);
+  }
+
+  /* 東側（照片左）：波浪形海豚牆，近門柱處有拱門開口 */
+  const wave = new THREE.Shape();
+  wave.moveTo(0, 0); wave.lineTo(10.5, 0); wave.lineTo(10.5, 2.1);
+  wave.quadraticCurveTo(7.5, 1.7, 5.2, 2.5);
+  wave.quadraticCurveTo(2.6, 3.6, 0.9, 5.4);
+  wave.quadraticCurveTo(0.2, 5.9, 0, 5.5);
+  wave.lineTo(0, 0);
+  const arch = new THREE.Path();
+  arch.moveTo(1.6, 0); arch.lineTo(1.6, 1.15);
+  arch.absarc(3.35, 1.15, 1.75, Math.PI, 0, true);
+  arch.lineTo(5.1, 0); arch.lineTo(1.6, 0);
+  wave.holes.push(arch);
+  const waveWall = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(wave, { depth: 0.85, bevelEnabled: false }), granite);
+  waveWall.position.set(7.4, 0, -0.42); waveWall.castShadow = true; waveWall.receiveShadow = true;
+  gate.add(waveWall);
+  // 牆頂深色壓條（沿波浪曲線的粗略分段）
+  for (let i = 0; i < 10; i++) {
+    const t = i / 10, x = 7.6 + t * 10.1;
+    const y = 5.55 - Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) * 3.1 - t * 0.5;
+    const capSeg = box(1.25, 0.3, 1.1, 0x546e7a, x, y, 0);
+    capSeg.rotation.z = -0.42 + t * 0.5; gate.add(capSeg);
+  }
+  for (const sideZ of [-0.46, 0.46]) {                                        // 兩面海豚馬賽克
+    const dp = dolphinPanel(10.2, 5.2, (g, w, h) => {
+      drawDolphin(g, w * 0.16, h * 0.42, 2.6, 1, true);
+      drawDolphin(g, w * 0.78, h * 0.72, 2.1, -1, false);
+    });
+    dp.position.set(12.55, 2.6, sideZ); if (sideZ < 0) dp.rotation.y = Math.PI;
+    gate.add(dp);
+  }
+
+  /* 西側（照片右）：帆船紀念碑 — 粉棕花崗岩船身＋淡黃大帆＋灰桅杆 */
+  const hullTex = canvasTexture(1024, 360, (g, w, h) => {
+    g.fillStyle = "#b98a7d"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = ["#a5796c", "#c99a8b", "#96705f"][i % 3];
+      g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+    }
+    g.fillStyle = "#4e342e"; g.fillRect(0, 52, w, 26); g.fillRect(0, h - 92, w, 26);
+  });
+  const hull = new THREE.Shape();                                             // 船身側面（船頭朝西/左）
+  hull.moveTo(-17, 3.1); hull.lineTo(0, 3.1); hull.lineTo(-0.6, 0.4);
+  hull.quadraticCurveTo(-8, -0.5, -15.4, 0.7);
+  hull.quadraticCurveTo(-17.2, 1.6, -17, 3.1);
+  const hullMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(hull, { depth: 2.6, bevelEnabled: false }),
+    new THREE.MeshStandardMaterial({ map: hullTex, roughness: 0.95 }));
+  hullMesh.position.set(-7.2, 0.55, -1.3); hullMesh.castShadow = true; hullMesh.receiveShadow = true;
+  gate.add(hullMesh);
+  gate.add(box(17.6, 0.45, 3.1, 0x546e7a, -15.7, 3.85, 0));                   // 船舷壓頂
+  const sailShape = new THREE.Shape();                                        // 大帆
+  sailShape.moveTo(0, 0);
+  sailShape.quadraticCurveTo(-6.5, 1.2, -10.8, 4.6);
+  sailShape.quadraticCurveTo(-4.2, 7.6, -0.55, 10.6);
+  sailShape.quadraticCurveTo(0.15, 5.4, 0, 0);
+  const sailMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sailShape, { depth: 0.55, bevelEnabled: false }),
+    MAT(0xf2e8b8, { roughness: 0.8, side: THREE.DoubleSide }));
+  sailMesh.position.set(-8.6, 3.9, -0.28); sailMesh.castShadow = true; gate.add(sailMesh);
+  const mast = cyl(0.34, 0.5, 11.6, 0x90a4ae, -8.35, 9.4, 0, 12, { metalness: 0.35, roughness: 0.5 });
+  gate.add(mast);
+  gate.add(cyl(0.85, 0.65, 0.4, 0x78909c, -8.35, 15.35, 0, 14));              // 瞭望台
+  gate.add(cyl(0.05, 0.05, 2.2, 0x546e7a, -8.35, 16.6, 0, 6));                // 桅頂天線
+  for (const sideZ of [-0.62, 0.62]) {                                        // 帆面藍海豚標誌（內外都看得到）
+    const logo = dolphinPanel(4.6, 4.6, (g, w, h) => {
+      g.fillStyle = "rgba(174,213,245,.85)";
+      g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.34, h * 0.42, 0.25, 0, Math.PI * 2); g.fill();
+      drawDolphin(g, w / 2, h / 2, 2.5, 1, true, "#33549e");
+    });
+    logo.position.set(-13.6, 9.6, sideZ); if (sideZ < 0) logo.rotation.y = Math.PI;
+    gate.add(logo);
+  }
+  /* 校名牆：深紅底金字「海湖國民小學」＋英文 */
+  const plaqueTex = canvasTexture(1536, 300, (g, w, h) => {
+    g.fillStyle = "#6d1f1f"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#c9a227"; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28);
+    g.fillStyle = "#f4c542"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "900 138px 'Noto Sans TC','Microsoft JhengHei',serif";
+    g.fillText("海 湖 國 民 小 學", w / 2, 118);
+    g.font = "700 52px Georgia,serif"; g.fillStyle = "#e8d9a8";
+    g.fillText("Hai Hu Elementary School", w / 2, 238);
+  });
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 2.64),
+    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.85 }));
+  plaque.position.set(-15.7, 1.95, -1.36); plaque.rotation.y = Math.PI; gate.add(plaque);
+  const plaqueIn = plaque.clone(); plaqueIn.position.z = 1.36; plaqueIn.rotation.y = 0; gate.add(plaqueIn);
+  /* 波浪花台（校名牆前，灌木＋海豚馬賽克） */
+  const planter = new THREE.Shape();
+  planter.moveTo(0, 0); planter.lineTo(16.5, 0); planter.lineTo(16.5, 0.85);
+  planter.quadraticCurveTo(12, 1.55, 8.2, 0.95);
+  planter.quadraticCurveTo(4, 0.4, 0, 1.0); planter.lineTo(0, 0);
+  const planterMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(planter, { depth: 1.15, bevelEnabled: false }), granite);
+  planterMesh.position.set(-23.9, 0, -3.1); planterMesh.castShadow = true; gate.add(planterMesh);
+  const planterDolphins = dolphinPanel(15.5, 1.25, (g, w, h) => {
+    drawDolphin(g, w * 0.24, h * 0.55, 1.15, 1, false);
+    drawDolphin(g, w * 0.76, h * 0.55, 1.15, -1, false);
+  });
+  planterDolphins.position.set(-15.65, 0.62, -3.16); planterDolphins.rotation.y = Math.PI;
+  gate.add(planterDolphins);
+  for (let i = 0; i < 15; i++) {                                              // 灌木
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(rand(0.55, 0.85), 10, 8),
+      MAT([0x2e9e4f, 0x43a047, 0x66bb6a][i % 3]));
+    bush.position.set(-23 + i * 1.08, 1.35 + Math.sin(i * 1.7) * 0.14, -2.55);
+    bush.scale.y = 0.75; bush.castShadow = true; gate.add(bush);
   }
   gate.position.set(gx, 0, gz);
   scene.add(gate);
-  addObstacle(gx - 6.5, gz, 1.6, 1.6); addObstacle(gx + 6.5, gz, 1.6, 1.6);
+  addObstacle(gx - 15.7, gz, 17.5, 3.4);          // 帆船碑／校名牆
+  addObstacle(gx + 12.4, gz, 10.6, 1.5);          // 海豚波浪牆
+  addObstacle(gx - 6.6, gz, 1.7, 1.6); addObstacle(gx + 6.6, gz, 1.7, 1.6); // 門柱
 }
-/* 警衛室（花台起始端旁） */
-makeBuilding({ name: "警衛室", cx: LAYOUT.guard.x, cz: LAYOUT.guard.z, w: 6, d: 6, floors: 1,
-  base: "#e8f5e9", trim: "#2e7d32", roofColor: "#1b5e20", sign: "警衛室" });
 
-/* ---------- 涼亭 ---------- */
-{
-  const { x, z } = LAYOUT.pavilion, g = new THREE.Group();
-  const base = cyl(4.6, 4.9, 0.5, 0xd7ccc8, 0, 0.25, 0, 8); g.add(base);
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2;
-    g.add(cyl(0.22, 0.22, 3.6, 0x8d6e63, Math.cos(a) * 3.7, 2.3, Math.sin(a) * 3.7));
+/* ---------- 警衛室旁車道：瀝青車道＋側門＋棕櫚灌木＋三角錐 ---------- */
+function palmTree(x, z, s = 1) {
+  const g = new THREE.Group();
+  let px = 0;
+  for (let i = 0; i < 5; i++) {
+    const seg = cyl(0.16 * s, 0.2 * s, 1.5 * s, 0x8d6e63, px, (0.75 + i * 1.42) * s, 0, 8);
+    seg.rotation.z = -0.06 * i; g.add(seg); px += 0.16 * s * i * 0.4;
   }
-  const roofTex = canvasTexture(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#b3402e"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(0,0,0,.28)"; ctx.lineWidth = 5;
-    for (let i = 0; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(i * w / 16, 0); ctx.lineTo(i * w / 16, h); ctx.stroke(); }
-    for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(0, i * h / 5); ctx.lineTo(w, i * h / 5); ctx.stroke(); }
-  });
-  roofTex.wrapS = THREE.RepeatWrapping; roofTex.repeat.set(3, 1);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.6, 6),
-    new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.9 }));
-  roof.position.y = 5.4; roof.castShadow = true; g.add(roof);
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), MAT(0xffd54f, { metalness: 0.5, roughness: 0.3 })));
-  g.children[g.children.length - 1].position.y = 6.95;
-  for (let i = 0; i < 3; i++) {
-    const a = i / 3 * Math.PI * 2 + 0.5;
-    const bench = box(2.6, 0.18, 0.6, 0xa1887f, Math.cos(a) * 2.9, 0.95, Math.sin(a) * 2.9);
-    bench.rotation.y = -a + Math.PI / 2; g.add(bench);
+  const topY = 7.4 * s;
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2;
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.34 * s, 3.6 * s, 6), MAT(0x2e9e4f));
+    frond.position.set(px + Math.cos(a) * 1.45 * s, topY + 0.35 * s, Math.sin(a) * 1.45 * s);
+    frond.rotation.z = Math.cos(a) * 1.95; frond.rotation.x = -Math.sin(a) * 1.95;
+    frond.scale.z = 0.32; frond.castShadow = true; g.add(frond);
   }
   g.position.set(x, 0, z); scene.add(g);
-  addObstacle(x, z, 6.4, 6.4);
+}
+{
+  // 車道（海豚牆東側，南北向）
+  scene.add(flatPlane(7.2, 30, 0x5a5f64, 75.6, -43, 0.04));
+  scene.add(flatPlane(0.32, 28, 0xf7d154, 75.6, -43, 0.055));
+  // 車道西側波浪矮牆（沿車道，往南漸低）
+  const side = new THREE.Shape();
+  side.moveTo(0, 0); side.lineTo(19, 0); side.lineTo(19, 1.9);
+  side.quadraticCurveTo(13, 2.7, 8, 2.2);
+  side.quadraticCurveTo(3, 2.9, 0, 4.6); side.lineTo(0, 0);
+  const sideWall = new THREE.Mesh(new THREE.ExtrudeGeometry(side, { depth: 0.7, bevelEnabled: false }),
+    new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.95 }));
+  sideWall.rotation.y = Math.PI / 2;
+  sideWall.position.set(71.9, 0, -52.5); sideWall.castShadow = true; scene.add(sideWall);
+  const sideDolphin = dolphinPanel(9, 2.6, (g, w, h) => {
+    drawDolphin(g, w * 0.3, h * 0.52, 1.7, 1, true);
+    drawDolphin(g, w * 0.74, h * 0.55, 1.45, 1, false);
+  });
+  sideDolphin.rotation.y = Math.PI / 2; sideDolphin.position.set(72.28, 1.55, -43);
+  scene.add(sideDolphin);
+  addObstacle(71.9, -43, 1.1, 19);
+  // 車道盡頭金屬側門
+  const sideGate = new THREE.Group();
+  for (let i = 0; i <= 16; i++)
+    sideGate.add(cyl(0.05, 0.05, 2.5, 0x90a4ae, -3.4 + i * 0.425, 1.25, 0, 6, { metalness: 0.7, roughness: 0.35 }));
+  sideGate.add(box(7.2, 0.16, 0.22, 0x78909c, 0, 2.55, 0, { metalness: 0.6 }));
+  sideGate.add(box(7.2, 0.16, 0.22, 0x78909c, 0, 0.35, 0, { metalness: 0.6 }));
+  sideGate.position.set(75.6, 0, -32); scene.add(sideGate);
+  addObstacle(75.6, -32, 7.4, 0.9);
+  // 棕櫚＋灌木（車道東側）
+  palmTree(78.2, -47, 1.05); palmTree(78.4, -38, 0.9); palmTree(49.5, -47.5, 0.95);
+  for (let i = 0; i < 9; i++) {
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(rand(0.6, 1.0), 10, 8),
+      MAT([0x2e9e4f, 0x43a047, 0x558b2f][i % 3]));
+    bush.position.set(78.6, 0.75, -50 + i * 2.3); bush.scale.y = 0.8; bush.castShadow = true;
+    scene.add(bush);
+  }
+  // 橘色三角錐（警衛室旁）
+  for (const [cx, cz] of [[69.6, -49.2], [69.6, -47.6], [70.8, -48.4]]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.05, 14), MAT(0xfb6a1a));
+    cone.position.set(cx, 0.55, cz); cone.castShadow = true; scene.add(cone);
+    const band = cyl(0.27, 0.33, 0.22, 0xffffff, cx, 0.55, cz, 14); scene.add(band);
+    scene.add(box(0.85, 0.09, 0.85, 0xe65100, cx, 0.05, cz));
+  }
 }
 
-/* ---------- 孔子銅像（涼亭旁地標） ---------- */
+/* ---------- 警衛室（米黃磁磚＋鐵窗＋金屬門＋遮雨棚） ---------- */
+{
+  const { x, z } = LAYOUT.guard, g = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ map: tileTexture("#e6d3ae", "#b89b72"), roughness: 0.95 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(7, 3.6, 8), wallMat);
+  body.position.y = 1.8; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  g.add(box(7.9, 0.32, 8.9, 0x8d6e63, 0, 3.78, 0));
+  const awning = box(3.2, 0.14, 8.6, 0xd7ccc8, -4.6, 3.35, 0); awning.rotation.z = 0.16; g.add(awning);
+  const barred = (w, h) => canvasTexture(420, Math.round(420 * h / w), (ctx, cw, ch) => {
+    ctx.fillStyle = "#263238"; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = "rgba(160,210,235,.55)"; ctx.fillRect(8, 8, cw - 16, ch - 16);
+    ctx.strokeStyle = "#37474f"; ctx.lineWidth = 9;
+    for (let i = 0; i <= 7; i++) { ctx.beginPath(); ctx.moveTo(i * cw / 7, 0); ctx.lineTo(i * cw / 7, ch); ctx.stroke(); }
+    for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, i * ch / 3); ctx.lineTo(cw, i * ch / 3); ctx.stroke(); }
+  });
+  const winW = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.9),
+    new THREE.MeshStandardMaterial({ map: barred(3.6, 1.9), roughness: 0.7 }));
+  winW.position.set(-3.53, 2.05, -1.4); winW.rotation.y = -Math.PI / 2; g.add(winW);
+  const winN = winW.clone(); winN.position.set(0.8, 2.05, -4.03); winN.rotation.y = Math.PI; g.add(winN);
+  const door = box(0.14, 2.6, 1.25, 0x90a4ae, -3.55, 1.3, 2.1, { metalness: 0.55, roughness: 0.45 });
+  g.add(door);
+  g.add(box(0.5, 0.75, 0.95, 0xeceff1, 3.75, 2.5, 1.8));                      // 冷氣室外機
+  g.position.set(x, 0, z); scene.add(g);
+  addObstacle(x, z, 7, 8);
+}
+
+/* ---------- 孔子銅像（綠鏽青銅＋棕色花崗岩階梯平台＋灰色斜坡） ---------- */
 {
   const { x, z } = LAYOUT.statue, g = new THREE.Group();
-  const bronze = { color: 0x7a5a34, metalness: 0.72, roughness: 0.42 };
-  const bronzeMat = new THREE.MeshStandardMaterial(bronze);
+  const patina = new THREE.MeshStandardMaterial({ color: 0x5f8577, metalness: 0.55, roughness: 0.5 });
   const part = (geo, px, py, pz) => {
-    const m = new THREE.Mesh(geo, bronzeMat);
+    const m = new THREE.Mesh(geo, patina);
     m.position.set(px, py, pz); m.castShadow = true; g.add(m); return m;
   };
-  // 基座三層＋銘牌
-  g.add(box(4.6, 0.5, 4.6, 0x9e9e9e, 0, 0.25, 0));
-  g.add(box(3.6, 0.5, 3.6, 0xbdbdbd, 0, 0.75, 0));
-  g.add(box(2.5, 1.5, 2.5, 0x8d8d8d, 0, 1.75, 0));
-  const plaqueTex = canvasTexture(512, 220, (ctx, w, h) => {
+  const brownGranite = new THREE.MeshStandardMaterial({
+    map: graniteTexture("#a87f6d", ["#8a6552", "#c49a84", "#75543f"]), roughness: 0.95 });
+  const grayGranite = new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.95 });
+  // 階梯平台（朝校門／北面三階，兩側灰色斜坡）
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.85, 6.4), brownGranite);
+  plat.position.set(0, 0.42, 0.6); plat.castShadow = true; plat.receiveShadow = true; g.add(plat);
+  const plat2 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.7, 0.5, 8), brownGranite);
+  plat2.position.set(0, 1.1, 0.6); plat2.castShadow = true; g.add(plat2);
+  for (let i = 0; i < 3; i++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.3, 0.95), brownGranite);
+    step.position.set(0, 0.72 - i * 0.28, -2.95 - i * 0.85); step.castShadow = true; g.add(step);
+  }
+  for (const s of [-1, 1]) {
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.22, 4.6), grayGranite);
+    ramp.position.set(s * 3.05, 0.52, -3.4); ramp.rotation.x = 0.19; ramp.castShadow = true; g.add(ramp);
+  }
+  const plaqueTex2 = canvasTexture(512, 220, (ctx, w, h) => {
     ctx.fillStyle = "#3e2723"; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 8; ctx.strokeRect(12, 12, w - 24, h - 24);
     ctx.fillStyle = "#ffd54f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = "900 92px 'Noto Sans TC','Microsoft JhengHei',serif";
     ctx.fillText("孔子銅像", w / 2, h / 2 + 4);
   });
-  const plaque = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.12),
-    [MAT(0x3e2723), MAT(0x3e2723), MAT(0x3e2723), MAT(0x3e2723),
-     new THREE.MeshStandardMaterial({ map: plaqueTex }), MAT(0x3e2723)]);
-  plaque.position.set(0, 1.75, 1.32); g.add(plaque);
-  // 孔子像（略大於真人，朝南面對前庭）
-  part(new THREE.CylinderGeometry(0.62, 1.05, 2.5, 14), 0, 3.75, 0);            // 長袍下襬
-  part(new THREE.CylinderGeometry(0.52, 0.66, 1.15, 14), 0, 5.35, 0);           // 上身
-  const belt = part(new THREE.TorusGeometry(0.6, 0.1, 8, 20), 0, 4.95, 0); belt.rotation.x = Math.PI / 2;
-  for (const s of [-1, 1]) {                                                    // 袖子＋手
-    const arm = part(new THREE.CylinderGeometry(0.2, 0.34, 1.5, 10), s * 0.62, 5.05, 0.22);
-    arm.rotation.z = s * 0.55; arm.rotation.x = -0.5;
+  const plaque2 = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.0),
+    new THREE.MeshStandardMaterial({ map: plaqueTex2, roughness: 0.85 }));
+  plaque2.position.set(0, 0.55, -2.62); plaque2.rotation.y = Math.PI; g.add(plaque2);
+  // 孔子像（面朝校門＝北，-Z；長鬚長袍）
+  const fig = new THREE.Group(); fig.rotation.y = Math.PI; fig.position.z = 0.6; g.add(fig);
+  const fpart = (geo, px, py, pz) => {
+    const m = new THREE.Mesh(geo, patina);
+    m.position.set(px, py, pz); m.castShadow = true; fig.add(m); return m;
+  };
+  fpart(new THREE.CylinderGeometry(1.15, 1.35, 0.35, 18), 0, 1.5, 0);          // 圓座
+  fpart(new THREE.CylinderGeometry(0.66, 1.12, 2.7, 16), 0, 3.0, 0);           // 長袍下襬
+  fpart(new THREE.CylinderGeometry(0.54, 0.7, 1.25, 16), 0, 4.85, 0);          // 上身
+  const belt2 = fpart(new THREE.TorusGeometry(0.64, 0.11, 8, 22), 0, 4.42, 0); belt2.rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) {                                                    // 寬袖
+    const arm = fpart(new THREE.CylinderGeometry(0.22, 0.42, 1.7, 12), s * 0.66, 4.55, 0.24);
+    arm.rotation.z = s * 0.5; arm.rotation.x = -0.45;
+    const drape = fpart(new THREE.ConeGeometry(0.34, 1.5, 10), s * 0.42, 3.6, 0.55);
+    drape.rotation.x = Math.PI;
   }
-  part(new THREE.SphereGeometry(0.34, 14, 12), 0, 5.0, 0.62);                   // 拱手
-  part(new THREE.SphereGeometry(0.46, 18, 14), 0, 6.35, 0);                     // 頭
-  const beard = part(new THREE.ConeGeometry(0.3, 0.95, 12), 0, 5.72, 0.3);      // 長鬚
-  beard.rotation.x = Math.PI; beard.rotation.z = 0.08;
-  part(new THREE.CylinderGeometry(0.5, 0.54, 0.34, 14), 0, 6.78, 0);            // 冠帽
-  part(new THREE.BoxGeometry(0.34, 0.42, 0.34), 0, 7.12, 0);                    // 帽頂
-  for (const s of [-1, 1]) part(new THREE.BoxGeometry(0.1, 0.5, 0.3), s * 0.55, 6.62, 0); // 帽翅
-  // 小圍欄＋花圈＋投射燈座
-  for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2;
-    g.add(cyl(0.06, 0.06, 0.85, 0x37474f, Math.cos(a) * 3.3, 0.42, Math.sin(a) * 3.3, 8));
-  }
-  const rail = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.05, 8, 48), MAT(0x37474f, { metalness: 0.5 }));
-  rail.rotation.x = Math.PI / 2; rail.position.y = 0.85; g.add(rail);
-  for (let i = 0; i < 26; i++) {
-    const a = i / 26 * Math.PI * 2;
-    const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6),
-      MAT([0xef5350, 0xffca28, 0xec407a, 0xffffff][i % 4]));
-    f.position.set(Math.cos(a) * 2.75, 0.32, Math.sin(a) * 2.75); g.add(f);
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), MAT(0x43a047));
-    leaf.position.set(Math.cos(a) * 2.75, 0.16, Math.sin(a) * 2.75); leaf.scale.y = 0.6; g.add(leaf);
-  }
-  const spot = new THREE.PointLight(0xffe0b2, 14, 15, 1.8);
-  spot.position.set(0, 3.2, 4.6); g.add(spot);
+  fpart(new THREE.SphereGeometry(0.36, 14, 12), 0, 4.45, 0.66);                 // 拱手
+  fpart(new THREE.SphereGeometry(0.48, 18, 14), 0, 5.85, 0);                    // 頭
+  const beard2 = fpart(new THREE.ConeGeometry(0.3, 1.25, 12), 0, 5.05, 0.34);   // 長鬚
+  beard2.rotation.x = Math.PI;
+  fpart(new THREE.SphereGeometry(0.2, 10, 8), 0, 6.38, -0.08);                  // 髮髻
+  fpart(new THREE.CylinderGeometry(0.42, 0.5, 0.3, 14), 0, 6.22, 0);            // 冠
+  const spot = new THREE.PointLight(0xffe0b2, 12, 15, 1.8);
+  spot.position.set(0, 3.4, -5.2); g.add(spot);
   g.position.set(x, 0, z); scene.add(g);
-  addObstacle(x, z, 5.2, 5.2);
+  addObstacle(x, z + 0.4, 7.8, 7.2);
 }
+
+/* ---------- 遮棚走道（半透明棚頂＋黑框＋水泥柱座＋「海」「湖」牌） ---------- */
+{
+  const canopy = new THREE.Group();
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0xdfe9ec, transparent: true, opacity: 0.72, roughness: 0.35, side: THREE.DoubleSide });
+  const beamMat = MAT(0x263238, { metalness: 0.4, roughness: 0.55 });
+  function canopyRun(x0, z0, x1, z1, width) {
+    const len = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(x1 - x0, z1 - z0);
+    const run = new THREE.Group();
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(width, 0.14, len), roofMat);
+    roof.position.y = 4.55; roof.castShadow = true; run.add(roof);
+    for (const s of [-1, 1]) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, len), beamMat);
+      beam.position.set(s * (width / 2 - 0.15), 4.32, 0); run.add(beam);
+    }
+    const n = Math.max(2, Math.round(len / 2.4));
+    for (let i = 0; i <= n; i++) {
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(width, 0.2, 0.2), beamMat);
+      cross.position.set(0, 4.48, -len / 2 + i * len / n); run.add(cross);
+    }
+    for (const t of [0.04, 0.5, 0.96]) for (const s of [-1, 1]) {
+      const px = s * (width / 2 - 0.45), pz = -len / 2 + t * len;
+      const pillar = cyl(0.17, 0.17, 4.3, 0x263238, px, 2.15, pz, 10, { metalness: 0.4 });
+      run.add(pillar);
+      run.add(cyl(0.52, 0.58, 1.25, 0xbdbdbd, px, 0.62, pz, 14));              // 水泥柱座
+    }
+    run.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    run.rotation.y = ang;
+    canopy.add(run);
+  }
+  canopyRun(57, -34, 69, -34, 5.2);        // 東西向（孔子像旁往東）
+  canopyRun(67.5, -34, 67.5, -23.5, 5.2);  // 南北向（往涼亭）
+  for (const [ch, bg, fg, px] of [["海", "#f7d154", "#1565c0", 60.5], ["湖", "#7ec850", "#b71c1c", 64.5]]) {
+    const tex = canvasTexture(256, 200, (g, w, h) => {
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "900 138px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillText(ch, w / 2, h / 2 + 6);
+    });
+    const signM = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.65),
+      new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
+    signM.position.set(px, 4.62, -36.75); signM.rotation.y = Math.PI; canopy.add(signM);
+  }
+  scene.add(canopy);
+}
+
+/* ---------- 涼亭（橘黃琉璃瓦＋紅柱＋馬賽克基座＋階梯） ---------- */
+{
+  const { x, z } = LAYOUT.pavilion, g = new THREE.Group();
+  const mosaicTex = canvasTexture(1024, 220, (g2, w, h) => {
+    g2.fillStyle = "#f5efe2"; g2.fillRect(0, 0, w, h);
+    const cols = ["#ef5350", "#ffb300", "#42a5f5", "#66bb6a", "#ab47bc", "#ff7043"];
+    for (let i = 0; i < 90; i++) {
+      g2.fillStyle = cols[i % cols.length];
+      const px = (i * 67) % w, py = 26 + (i * 41) % (h - 60);
+      if (i % 3 === 0) { g2.beginPath(); g2.arc(px, py, 15, 0, Math.PI * 2); g2.fill(); }
+      else if (i % 3 === 1) g2.fillRect(px - 15, py - 15, 30, 30);
+      else { g2.beginPath(); g2.moveTo(px, py - 18); g2.lineTo(px + 17, py + 14); g2.lineTo(px - 17, py + 14); g2.fill(); }
+    }
+    g2.fillStyle = "#8e3b34"; g2.fillRect(0, 0, w, 16); g2.fillRect(0, h - 16, w, 16);
+  });
+  mosaicTex.wrapS = THREE.RepeatWrapping; mosaicTex.repeat.set(3, 1);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.2, 1.15, 8),
+    new THREE.MeshStandardMaterial({ map: mosaicTex, roughness: 0.95 }));
+  base.position.y = 0.57; base.castShadow = true; base.receiveShadow = true; g.add(base);
+  const floor = cyl(4.7, 4.7, 0.22, 0xd7ccc8, 0, 1.25, 0, 8); g.add(floor);
+  for (let i = 0; i < 3; i++) {                                                 // 北側階梯
+    const step = box(3.2, 0.34, 0.9, 0xbcaaa4, 0, 0.95 - i * 0.36, -5.15 - i * 0.8);
+    g.add(step);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + Math.PI / 6;
+    g.add(cyl(0.3, 0.34, 3.9, 0xc62828, Math.cos(a) * 3.85, 3.3, Math.sin(a) * 3.85, 12));
+  }
+  const railRing = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.06, 8, 6), MAT(0x90a4ae, { metalness: 0.6 }));
+  railRing.rotation.x = Math.PI / 2; railRing.rotation.z = Math.PI / 6; railRing.position.y = 2.35; g.add(railRing);
+  const roofTex = canvasTexture(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#f39c12"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(160,80,0,.5)"; ctx.lineWidth = 5;
+    for (let i = 0; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(i * w / 16, 0); ctx.lineTo(i * w / 16, h); ctx.stroke(); }
+    for (let i = 0; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(0, i * h / 5); ctx.lineTo(w, i * h / 5); ctx.stroke(); }
+    ctx.fillStyle = "#c62828"; ctx.fillRect(0, h - 20, w, 20);
+  });
+  roofTex.wrapS = THREE.RepeatWrapping; roofTex.repeat.set(3, 1);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(6.1, 2.9, 6),
+    new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 }));
+  roof.position.y = 6.65; roof.castShadow = true; g.add(roof);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), MAT(0xffb300, { metalness: 0.5, roughness: 0.3 }));
+  finial.position.y = 8.35; g.add(finial);
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2 + 0.5;
+    const bench = box(2.7, 0.18, 0.62, 0xa1887f, Math.cos(a) * 3.0, 1.85, Math.sin(a) * 3.0);
+    bench.rotation.y = -a + Math.PI / 2; g.add(bench);
+  }
+  g.position.set(x, 0, z); scene.add(g);
+  addObstacle(x, z, 8.6, 8.6);
+}
+
+/* ---------- 東側庭園：老樹、石桌石鼓椅、磚砌花台、小斑馬 ---------- */
+function oldTree(x, z, s = 1) {
+  const g = new THREE.Group();
+  const trunk = cyl(0.42 * s, 0.78 * s, 4.6 * s, 0x6d4c41, 0, 2.3 * s, 0, 10);
+  trunk.rotation.z = rand(-0.07, 0.07); g.add(trunk);
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * Math.PI * 2 + rand(0, 1);
+    const branch = cyl(0.16 * s, 0.3 * s, 2.8 * s, 0x5d4037,
+      Math.cos(a) * 1.1 * s, 5.2 * s, Math.sin(a) * 1.1 * s, 8);
+    branch.rotation.z = Math.cos(a) * 0.65; branch.rotation.x = -Math.sin(a) * 0.65; g.add(branch);
+  }
+  const greens = [0x2e7d32, 0x388e3c, 0x43a047, 0x558b2f];
+  for (let i = 0; i < 5; i++) {
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(rand(1.7, 2.5) * s, 14, 12),
+      MAT(greens[i % greens.length]));
+    blob.position.set(rand(-1.7, 1.7) * s, (6.6 + rand(0, 1.3)) * s, rand(-1.7, 1.7) * s);
+    blob.castShadow = true; g.add(blob);
+  }
+  g.position.set(x, 0, z); scene.add(g);
+}
+oldTree(63.5, -27, 1.05); oldTree(73.5, -25, 1.15); oldTree(64, -8, 1.2);
+oldTree(74, -4, 1.0); oldTree(63, 6, 1.1); oldTree(74.5, 10, 1.18);
+oldTree(62.5, 14, 0.95); oldTree(49.5, -38.5, 1.1); oldTree(44, -45, 1.0);
+palmTree(60.8, -20, 1.15); palmTree(71, 26.5, 1.0);
+function stoneTable(x, z) {
+  const g = new THREE.Group();
+  g.add(cyl(1.25, 1.25, 0.18, 0xd7ccc8, 0, 1.02, 0, 18));
+  g.add(cyl(0.34, 0.44, 0.95, 0xbcaaa4, 0, 0.48, 0, 12));
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + 0.4;
+    const stool = cyl(0.42, 0.5, 0.72, 0x8e4a3a, Math.cos(a) * 1.85, 0.36, Math.sin(a) * 1.85, 12);
+    g.add(stool);
+  }
+  g.position.set(x, 0, z); scene.add(g);
+}
+stoneTable(66.5, -6); stoneTable(69.5, 7); stoneTable(65.5, 13.5);
+{ // 磚砌低花台（文化走廊與庭園之間）＋灌木
+  const brickMat = new THREE.MeshStandardMaterial({ map: tileTexture("#9c5a44", "#6d3f30", 64, 26), roughness: 1 });
+  const len = LAYOUT.flowerBedEast.z1 - LAYOUT.flowerBedEast.z0;
+  const planter = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.72, len), brickMat);
+  planter.position.set(LAYOUT.flowerBedEast.x, 0.36, (LAYOUT.flowerBedEast.z0 + LAYOUT.flowerBedEast.z1) / 2);
+  planter.castShadow = true; planter.receiveShadow = true; scene.add(planter);
+  for (let i = 0; i < 26; i++) {
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(rand(0.42, 0.66), 9, 7),
+      MAT([0x2e9e4f, 0x43a047, 0x66bb6a][i % 3]));
+    bush.position.set(LAYOUT.flowerBedEast.x + rand(-0.25, 0.25), 0.95,
+      LAYOUT.flowerBedEast.z0 + 1 + i * (len - 2) / 25);
+    bush.scale.y = 0.72; bush.castShadow = true; scene.add(bush);
+  }
+}
+{ // 小斑馬雕像（帆船碑旁樹下）
+  const z = new THREE.Group();
+  const bodyZ = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.85, 6, 12), MAT(0xf5f5f5));
+  bodyZ.rotation.z = Math.PI / 2; bodyZ.position.y = 1.05; bodyZ.castShadow = true; z.add(bodyZ);
+  for (let i = 0; i < 5; i++) z.add(box(0.16, 0.92, 0.92, 0x263238, -0.55 + i * 0.3, 1.05, 0));
+  const headZ = box(0.72, 0.42, 0.4, 0xf5f5f5, 0.95, 1.62, 0); headZ.rotation.z = -0.35; z.add(headZ);
+  z.add(box(0.5, 0.55, 0.14, 0x263238, 0.62, 1.62, 0));
+  for (const [lx, lz] of [[-0.55, -0.26], [-0.55, 0.26], [0.55, -0.26], [0.55, 0.26]])
+    z.add(cyl(0.11, 0.13, 0.85, 0xf5f5f5, lx, 0.42, lz, 8));
+  z.position.set(47.5, 0, -43.5); z.rotation.y = 0.7; scene.add(z);
+}
+
 
 /* ---------- 水生植物池 ---------- */
 const ripples = [];
@@ -735,7 +1294,7 @@ function tree(x, z, s = 1, hue = 0) {
 const treeSpots = [
   [-44, -44], [-44, -24], [-44, 22], [-44, 38], [-68, -18], [-68, 30],
   [8, -44], [20, -46], [-6, -47], [-30, -47], [14, 26], [-42, -6],
-  [61, -30], [61, 24], [61, 32], [74, 30], [38, 28], [-26, 30],
+  [72, -27], [62, 29], [61, 32], [74, 30], [38, 28], [-26, 30],
   [-70, 52], [-24, 54], [44, 50], [74, 54], [8, 12], [8, -16], [-44, -34],
 ];
 treeSpots.forEach(([x, z], i) => tree(x, z, rand(0.85, 1.35), i));
@@ -761,10 +1320,7 @@ function flowerBed(x, z, w, d) {
   g.position.set(x, 0, z); scene.add(g);
 }
 // 東側花台（起始端在北邊，警衛室旁）＋ B 棟東側花台＋各處花圃
-flowerBed(LAYOUT.flowerBedEast.x, (LAYOUT.flowerBedEast.z0 + LAYOUT.flowerBedEast.z1) / 2,
-  2.4, LAYOUT.flowerBedEast.z1 - LAYOUT.flowerBedEast.z0);
-flowerBed(60.5, -14, 2.2, 34);
-flowerBed(60.5, 18, 2.2, 20);
+flowerBed(73.5, 30, 2.2, 12);   // 庭園南端花圃（磚砌花台在入口廣場段）
 flowerBed(30, -29.5, 36, 2);       // A 棟前
 flowerBed(10, 35.9, 56, 1.8);      // C 棟前
 flowerBed(-44, -14, 2, 18);
@@ -778,7 +1334,7 @@ function bench(x, z, rotY = 0) {
   g.add(box(0.14, 0.55, 0.55, 0x546e7a, 1, 0.27, 0));
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
 }
-[[63, -22, Math.PI / 2], [63, 6, Math.PI / 2], [63, 26, Math.PI / 2], [16, -28, 0], [30, 30, Math.PI], [-6, 30, Math.PI], [44, -34, Math.PI / 2]]
+[[64.5, -11, Math.PI / 2], [64.5, 3, Math.PI / 2], [63, 26, Math.PI / 2], [16, -28, 0], [30, 30, Math.PI], [-6, 30, Math.PI], [44, -34, Math.PI / 2]]
   .forEach(([x, z, r]) => bench(x, z, r));
 
 function lamp(x, z) {
@@ -790,11 +1346,10 @@ function lamp(x, z) {
   g.add(cyl(0.05, 0.5, 0.4, 0x37474f, 0, 5.15, 0, 10));
   g.position.set(x, 0, z); scene.add(g);
 }
-[[44, -28], [44, 8], [44, 30], [14, -34], [14, 20], [63, -34], [63, 34], [-42, 14], [0, 30], [30, -28]]
+[[44, -28], [44, 8], [44, 30], [14, -34], [14, 20], [58.5, -40], [63, 34], [-42, 14], [0, 30], [30, -28]]
   .forEach(([x, z]) => lamp(x, z));
 
 /* ---------- 旗幟、三角旗串 ---------- */
-const flags = [];
 function flagPole(x, z, h, color, label) {
   const g = new THREE.Group();
   g.add(cyl(0.09, 0.13, h, 0xcfd8dc, 0, h / 2, 0, 10));
@@ -816,11 +1371,11 @@ function flagPole(x, z, h, color, label) {
 }
 flagPole(16, -12, 10.5, 0xffffff, { text: "海湖", bg: "#1565c0" });
 flagPole(16, 8, 10.5, 0xffffff, { text: "國小", bg: "#ef6c00" });
-flagPole(60, -44, 8, 0xffd54f);
+flagPole(47, -40, 8, 0xffd54f);
 // 校門三角旗串
 {
   const cols = [0xef5350, 0xffca28, 0x42a5f5, 0x66bb6a, 0xec407a, 0xab47bc];
-  for (const [x0, z0, x1, z1] of [[60, -50, 74, -50], [61, -34, 61, -16]]) {
+  for (const [x0, z0, x1, z1] of [[61, -34, 61, -16]]) {
     const n = 12;
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n;
@@ -1100,9 +1655,13 @@ const segClear = (a, b) => !routeObstacles.some(r => {
     { minX: r.minX - pad, maxX: r.maxX + pad, minZ: r.minZ - pad, maxZ: r.maxZ + pad });
 });
 const graphNodes = [];
-for (const x of [-44, 12, 42, 63]) for (const z of [-46, -28, -8, 12, 34.5])
+for (const x of [-44, 12, 42, 63]) for (const z of [-46, -28, -8, 12, 34.5]) {
+  if (x === 63 && z === -46) continue;              // 警衛室位置
   graphNodes.push(x === 63 && z === 12 ? { x: 60.5, z } : { x, z });
-graphNodes.push({ x: 67, z: -45 }, { x: 63, z: -38 }, { x: 20, z: 34.5 }, { x: -26, z: 34.5 }, { x: 63, z: 2 }, { x: 63, z: -22 }, { x: 8, z: -46 }, { x: 8, z: -28 }, { x: 60.7, z: -22 }, { x: 60.7, z: -14 });
+}
+graphNodes.push({ x: 54, z: -45.5 }, { x: 59, z: -45 }, { x: 59.5, z: -38 }, { x: 60, z: -31 },
+  { x: 20, z: 34.5 }, { x: -26, z: 34.5 }, { x: 63, z: 2 }, { x: 63, z: -22 },
+  { x: 8, z: -46 }, { x: 8, z: -28 }, { x: 63.5, z: -13 }, { x: 63, z: 27 });
 
 function findRoute(from, to) {
   const nodes = [{ x: from.x, z: from.z }, ...graphNodes, { x: to.x, z: to.z }];
@@ -1246,7 +1805,7 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
 
-let camYaw = Math.PI, camPitch = 0.42, camDist = 17;
+let camYaw = 0, camPitch = 0.42, camDist = 17;   // 出生面朝孔子銅像（往南）
 let firstPerson = false, birdView = false;
 function toggleView() {
   firstPerson = !firstPerson; birdView = false;
