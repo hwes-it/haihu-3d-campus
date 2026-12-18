@@ -107,7 +107,7 @@
   }
   body.touch #joystick { display: block; }
   #toast {
-    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 30;
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 60;
     background: rgba(38,50,56,.92); color: #fff; padding: 10px 20px; border-radius: 999px;
     font-size: 14px; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
   }
@@ -150,6 +150,9 @@
     font-size: 14.5px; font-weight: 700; display: none; box-shadow: 0 6px 22px rgba(0,0,0,.4); cursor: pointer;
   }
   #promptChip kbd { background: #ff5c8a; border-radius: 6px; padding: 2px 9px; margin-right: 8px; font-family: inherit; }
+  #promptChip .promptBtn { background: #ff5c8a; color: #fff; padding: 6px 14px; font-size: 14px; margin-left: 8px; }
+  #promptChip .promptBtn:first-child { margin-left: 0; }
+  #promptChip .promptBtn.alt { background: rgba(255,255,255,.16); }
   #layerPanel {
     position: fixed; top: 64px; right: 0; bottom: 0; z-index: 25; width: min(360px, 92vw);
     background: rgba(10,15,22,.97); color: #e8eef5; border-left: 1px solid rgba(255,255,255,.12);
@@ -558,13 +561,20 @@ function makeTextSprite(main, sub, accent = "#ff5c8a", width = 6.6) {
     g.fillStyle = "rgba(13,18,26,0.94)"; g.fill();
     g.lineWidth = 7; g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
     g.textAlign = "center"; g.textBaseline = "middle";
+    const fitFont = (text, weight, size) => {   // 長名稱自動縮字，不裁切
+      let fs = size;
+      g.font = `${weight} ${fs}px 'Noto Sans TC','Microsoft JhengHei',sans-serif`;
+      while (fs > 20 && g.measureText(text).width > w - 44) {
+        fs -= 3; g.font = `${weight} ${fs}px 'Noto Sans TC','Microsoft JhengHei',sans-serif`;
+      }
+    };
     if (sub) {
-      g.fillStyle = "#ff7ba3"; g.font = "900 74px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillStyle = "#ff7ba3"; fitFont(main, 900, 74);
       g.fillText(main, w / 2, 60);
-      g.fillStyle = "#ffffff"; g.font = "700 46px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillStyle = "#ffffff"; fitFont(sub, 700, 46);
       g.fillText(sub, w / 2, 126);
     } else {
-      g.fillStyle = "#ffffff"; g.font = "900 72px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillStyle = "#ffffff"; fitFont(main, 900, 72);
       g.fillText(main, w / 2, h / 2 + 2);
     }
   });
@@ -613,6 +623,7 @@ const buildingGroups = {};
 function addObstacle(cx, cz, w, d) {
   obstacles.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
 }
+addObstacle(7.65, -2, 9.9, 12.8);   // 司令台（西側階梯至東側背牆）：碰撞＋黃線路線避障
 
 const FLOOR_H = 3.4;
 function makeBuilding({ name, cx, cz, w, d, floors, base, trim, roofColor, awning, sign }) {
@@ -678,6 +689,9 @@ const allPlaces = [...window.ROOMS, ...(window.LANDMARKS || [])];
 const OVERRIDE_KEY = "haihu3d.overrides";
 let roomOverrides = {};
 try { roomOverrides = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}"); } catch (e) { roomOverrides = {}; }
+// rooms.js 原始預設（套用本機覆寫前先保存，編輯教室「回復預設」用）
+const ROOM_DEFAULTS = {};
+for (const r of window.ROOMS) ROOM_DEFAULTS[r.code] = { name: r.name, note: r.note || "" };
 for (const r of window.ROOMS) {
   const ov = roomOverrides[r.code];
   if (ov) { if (ov.name) r.name = ov.name; if (ov.note !== undefined) r.note = ov.note; }
@@ -705,8 +719,10 @@ for (const p of allPlaces) {
     label = makeTextSprite(p.code, p.name, BUILDING_COLOR.C, 4.6);
     label.position.set(pos.x - 3.4, pos.labelY - 1.15, pos.z + pos.labelOff);
   } else if (isLandmark && typeof p.x === "number") {
-    label = makeTextSprite(p.name, "", "#8d6e00", p.name === "孔子銅像" ? 5.6 : 5);
-    const lift = p.name === "孔子銅像" ? 4.6 : p.name === "涼亭" ? 5.6 : 1.6;
+    // 校門標籤縮小不擋門面；孔子銅像標籤抬高避開西側老樹樹冠
+    const labelW = p.name === "校門" ? 3.6 : p.name === "孔子銅像" ? 5.2 : 5;
+    label = makeTextSprite(p.name, "", "#8d6e00", labelW);
+    const lift = p.name === "孔子銅像" ? 6.4 : p.name === "涼亭" ? 5.6 : p.name === "校門" ? 1.1 : 1.6;
     label.position.set(pos.x, pos.labelY + lift, pos.z);
   } else {
     label = makeTextSprite(p.code || p.name, p.code ? p.name : "", BUILDING_COLOR[p.building] || "#8d6e00",
@@ -816,6 +832,7 @@ const INDOOR = {
 };
 const indoor = { building: null, floor: 1 };
 let xray = false;
+let snapCam = false;   // 傳送/進室內後鏡頭直接定位，不穿牆滑過去
 const interiorGroups = {};   // "A1" -> Group
 const signMeshes = [];       // 粉紅教室牌（可點）
 const ceilingMeshes = [];
@@ -834,9 +851,16 @@ function signTexture(p) {
     g.fillStyle = "#ff7ba3"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
     g.fillStyle = "#1a1a1a"; g.textAlign = "center";
-    g.font = "900 104px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    const fitFont = (text, weight, size) => {   // 長名稱（如 A303）自動縮字，不裁切
+      let fs = size;
+      g.font = `${weight} ${fs}px 'Noto Sans TC','Microsoft JhengHei',sans-serif`;
+      while (fs > 18 && g.measureText(text).width > w - 36) {
+        fs -= 3; g.font = `${weight} ${fs}px 'Noto Sans TC','Microsoft JhengHei',sans-serif`;
+      }
+    };
+    fitFont(p.code, 900, 104);
     g.fillText(p.code, w / 2, 128);
-    g.font = "700 52px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    fitFont(p.name, 700, 52);
     g.fillText(p.name, w / 2, 202);
   });
 }
@@ -845,7 +869,8 @@ function refreshSign(p) {
     m.material.map = signTexture(p); m.material.needsUpdate = true;
   }
   for (const l of roomLabels) if (l.userData.place === p && p.code) {
-    const nl = makeTextSprite(p.code, p.name, "#ff5c8a", p.building === "A" ? 8.2 : 6.7);
+    const nl = makeTextSprite(p.code, p.name, BUILDING_COLOR[p.building] || "#ff5c8a",
+      p.code === "C206" ? 4.6 : p.building === "A" ? 8.2 : 6.7);
     l.material.map = nl.material.map; l.material.needsUpdate = true;
   }
 }
@@ -921,17 +946,16 @@ function refreshSign(p) {
       mkWall(FLOOR_H, FLOOR_H / 2, creamMat, conf.wall);
       const greenAt = conf.wall + (b === "B" ? -0.14 : (b === "A" ? 0.14 : -0.14));
       mkWall(1.12, 0.56, greenMat, greenAt);
-      // 外側牆：矮牆＋柱＋樑（開窗看校園）
+      // 外側開放式走廊：無圍牆／圍籬／欄杆／矮牆，只留細柱支撐天花板，
+      // 直接面對校園採光通風（碰撞夾限仍在 collide()，但不可見）
       const outerAt = conf.outer;
-      mkWall(1.0, 0.5, creamMat, outerAt);
-      mkWall(0.55, FLOOR_H - 0.28, creamMat, outerAt);
       const nP = Math.floor(wallLen / 4);
       for (let i = 0; i <= nP; i++) {
         const t = -wallLen / 2 + i * (wallLen / nP);
         const px = alongX ? cx + t : outerAt, pz = alongX ? outerAt : cz + t;
         if (f === 1 && Math.hypot(px - conf.entrance.x, pz - conf.entrance.z) < 4.6 &&
             Math.abs((alongX ? px : pz) - (alongX ? conf.entrance.x : conf.entrance.z)) < 1.8) continue;
-        grp.add(box(alongX ? 0.42 : 0.3, FLOOR_H, alongX ? 0.3 : 0.42, 0xf2ead8, px, FLOOR_H / 2, pz));
+        grp.add(box(alongX ? 0.28 : 0.24, FLOOR_H, alongX ? 0.24 : 0.28, 0xf2ead8, px, FLOOR_H / 2, pz));
       }
       // 兩端藍色馬賽克牆
       for (const endT of [-0.5, 0.5]) {
@@ -949,6 +973,11 @@ function refreshSign(p) {
         const winW = Math.min(slotW * 0.62, 5.2);
         const off = (p.code === "C206") ? 2.6 : 0;   // 藏書室牌錯開圖書室門
         const along = (alongX ? pos.x : pos.z) + off;
+        // 粉紅牌 clamp 進走廊：靠近走廊末端時改掛門的另一側，避免被端牆擋住
+        const corrMin = alongX ? corr.minX : corr.minZ, corrMax = alongX ? corr.maxX : corr.maxZ;
+        let signAlong = along + slotW * 0.3 + 1.15;
+        if (signAlong + 0.8 > corrMax) signAlong = along + slotW * 0.3 - 1.15;
+        signAlong = Math.min(Math.max(signAlong, corrMin + 0.85), corrMax - 0.85);
         const win = new THREE.Mesh(new THREE.PlaneGeometry(winW, 1.55), MATC(winTex));
         const doorM = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.25),
           new THREE.MeshStandardMaterial({ color: 0x7a4a35, roughness: 0.8 }));
@@ -960,13 +989,13 @@ function refreshSign(p) {
           const wz = conf.wall + faceDir * 0.16;
           win.position.set(along - slotW * 0.08, 1.95, wz); if (faceDir < 0) win.rotation.y = Math.PI;
           doorM.position.set(along + slotW * 0.3, 1.13, wz); if (faceDir < 0) doorM.rotation.y = Math.PI;
-          sign.position.set(along + slotW * 0.3 + 1.15, 2.15, wz + faceDir * 0.03); if (faceDir < 0) sign.rotation.y = Math.PI;
+          sign.position.set(signAlong, 2.15, wz + faceDir * 0.03); if (faceDir < 0) sign.rotation.y = Math.PI;
           knob.position.set(along + slotW * 0.3 - 0.42, 1.05, wz + faceDir * 0.06);
         } else {
           const wx = conf.wall + faceDir * 0.16;
           win.position.set(wx, 1.95, along - slotW * 0.08); win.rotation.y = -Math.PI / 2;
           doorM.position.set(wx, 1.13, along + slotW * 0.3); doorM.rotation.y = -Math.PI / 2;
-          sign.position.set(wx + faceDir * 0.03, 2.15, along + slotW * 0.3 + 1.15); sign.rotation.y = -Math.PI / 2;
+          sign.position.set(wx + faceDir * 0.03, 2.15, signAlong); sign.rotation.y = -Math.PI / 2;
           knob.position.set(wx + faceDir * 0.06, 1.05, along + slotW * 0.3 - 0.42);
         }
         grp.add(win, doorM, sign, knob);
@@ -978,7 +1007,8 @@ function refreshSign(p) {
         const sx = alongX ? st.x + 1.6 + t : st.x, sz = alongX ? st.z : st.z + 1.6 + t;
         grp.add(box(alongX ? 0.44 : 1.5, 0.18 + i * 0.16, alongX ? 1.5 : 0.44, 0xb8b0a0, sx, (0.18 + i * 0.16) / 2, sz));
       }
-      const stairSign = makeTextSprite("樓梯", f < conf.floors ? "E 上樓" : "Shift+E 下樓", "#1565c0", 3.4);
+      const stairSign = makeTextSprite("樓梯",
+        f === 1 ? "E 上樓" : f < conf.floors ? "E 上樓・Shift+E 下樓" : "Shift+E 下樓", "#1565c0", 3.4);
       stairSign.position.set(st.x, 2.7, st.z); grp.add(stairSign);
       if (f === 1) {
         const exitSign = makeTextSprite("出口", "E 離開大樓", "#2e7d32", 3.4);
@@ -1005,9 +1035,18 @@ function refreshVisibility() {
     const inside = indoor.building === b;
     grp.visible = !inside;
     grp.traverse(o => {
-      if (o.isMesh && o.material && o.material.transparent !== undefined) {
-        if (xray && !inside) { o.material.transparent = true; o.material.opacity = 0.16; o.material.depthWrite = false; }
-        else { o.material.transparent = false; o.material.opacity = 1; o.material.depthWrite = true; }
+      if (!o.isMesh || !o.material) return;
+      // 建築主體是材質陣列（立面/側面/屋頂），必須逐一設定才會真的透明
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (!m.userData._xrayOrig)
+          m.userData._xrayOrig = { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite };
+        if (xray && !inside) { m.transparent = true; m.opacity = 0.16; m.depthWrite = false; }
+        else {
+          const orig = m.userData._xrayOrig;
+          m.transparent = orig.transparent; m.opacity = orig.opacity; m.depthWrite = orig.depthWrite;
+        }
+        m.needsUpdate = true;
       }
     });
   }
@@ -1021,6 +1060,11 @@ function setIndoor(b, f, pos) {
   player.pos.set(pos.x, (f - 1) * FLOOR_H, pos.z);
   autoWalk = false; flyFocus = null; birdView = false;
   camDist = Math.min(camDist, 4.8); camPitch = Math.min(camPitch, 0.3);
+  // 進室內先校正鏡頭到走廊軸向（鏡頭在走廊內沿走廊看，不落在教室牆後）
+  // A/C 走廊沿 X：鏡頭在東側往西看；B 走廊沿 Z：鏡頭在南側往北看
+  camYaw = INDOOR[b].axis === "x" ? Math.PI / 2 : 0;
+  player.angle = INDOOR[b].axis === "x" ? -Math.PI / 2 : Math.PI;
+  snapCam = true;
   refreshVisibility(); updateViewButtons();
 }
 function exitIndoor() {
@@ -1028,7 +1072,7 @@ function exitIndoor() {
   indoor.building = null; indoor.floor = 1;
   const e = INDOOR[b].entrance;
   player.pos.set(e.x, 0, e.z);
-  camDist = Math.max(camDist, 10);
+  camDist = Math.max(camDist, 10); snapCam = true;
   refreshVisibility();
   toast(`離開 ${INDOOR[b].label}，回到校園`);
 }
@@ -1036,23 +1080,31 @@ function enterBuilding(b, f = 1) {
   const c = corridorCenter(b), e = INDOOR[b].entrance;
   const pos = INDOOR[b].axis === "x" ? { x: e.x, z: c.z } : { x: c.x, z: e.z };
   setIndoor(b, f, pos);
-  toast(`進入 ${INDOOR[b].label} ${f}F 走廊（E 進出、樓梯上下樓）`);
+  if (!resumePendingGuide())   // 搜尋帶路中：進大樓後自動續接黃線到教室門口
+    toast(`進入 ${INDOOR[b].label} ${f}F 走廊（E 進出、樓梯上下樓）`);
 }
 function teleportFloor(b, f) {
   const st = INDOOR[b].stair;
   setIndoor(b, f, { x: st.x, z: st.z });
-  toast(`${INDOOR[b].label} ${f}F 走廊`);
+  if (!resumePendingGuide())
+    toast(`${INDOOR[b].label} ${f}F 走廊`);
 }
 function flyToRoom(p) {
+  pendingRoom = null; routePhase = null; autoWalk = false;
   if (!p.code) {
     flyFocus = new THREE.Vector3(p._pos.doorX, 1.6, p._pos.doorZ);
     birdView = false; camDist = 20; camPitch = 0.62; updateViewButtons();
+    showInfo(p);
     toast(`飛到 ${p.name} 前方`);
     return;
   }
   const door = roomDoorIndoor(p);
   setIndoor(p.building, p.floor, door);
-  camYaw = p.building === "A" ? Math.PI : p.building === "C" ? 0 : -Math.PI / 2;
+  // 鏡頭放在走廊外側（開窗面）往教室牆看，粉紅牌與門都在正前方：
+  // A 教室牆在北、鏡頭在南（camYaw 0）；C 教室牆在南、鏡頭在北（camYaw π）；
+  // B 教室牆在東、鏡頭在西（camYaw -π/2）。第一人稱朝向同理面對教室牆。
+  camYaw = p.building === "A" ? 0 : p.building === "C" ? Math.PI : -Math.PI / 2;
+  player.angle = p.building === "A" ? Math.PI : p.building === "C" ? 0 : Math.PI / 2;
   showInfo(p);
   toast(`已到 ${p.code} ${p.name} 門口（${p.building} 棟 ${p.floor}F）`);
 }
@@ -2064,11 +2116,15 @@ const segClear = (a, b) => !routeObstacles.some(r => {
 const graphNodes = [];
 for (const x of [-44, 12, 42, 63]) for (const z of [-46, -28, -8, 12, 34.5]) {
   if (x === 63 && z === -46) continue;              // 警衛室位置
+  if (x === 12 && z === -8) { graphNodes.push({ x: 12, z: -12 }); continue; }  // 原點在司令台範圍內，移到台北側
   graphNodes.push(x === 63 && z === 12 ? { x: 60.5, z } : { x, z });
 }
 graphNodes.push({ x: 54, z: -58.5 }, { x: 54, z: -52 }, { x: 54, z: -45.5 }, { x: 59, z: -45 }, { x: 59.5, z: -38 }, { x: 60, z: -31 },
   { x: 20, z: 34.5 }, { x: -26, z: 34.5 }, { x: 63, z: 2 }, { x: 63, z: -22 },
-  { x: 8, z: -46 }, { x: 8, z: -28 }, { x: 63.5, z: -13 }, { x: 63, z: 27 });
+  { x: 8, z: -46 }, { x: 8, z: -28 }, { x: 63.5, z: -13 }, { x: 63, z: 27 },
+  { x: 16, z: -12 }, { x: 16, z: 8 },   // 司令台東側繞行節點
+  { x: 60, z: -22 }, { x: 60, z: -13 }, { x: 60, z: 2 }, { x: 60, z: 12 },
+  { x: 60, z: 27 }, { x: 60, z: 36 }, { x: 42, z: 36 }, { x: 16, z: 36 }, { x: -44, z: 36 });
 
 function findRoute(from, to) {
   const nodes = [{ x: from.x, z: from.z }, ...graphNodes, { x: to.x, z: to.z }];
@@ -2100,7 +2156,58 @@ function findRoute(from, to) {
   return simp;
 }
 
+/* 進校門動線（使用者確認）：面南進校門後，除幼兒園與 A 棟教室外，
+   一律向左（東側）走：警衛室旁 → 入口廣場東側 → B 棟東側文化走廊
+   → 南端再往西到 C 棟／B 棟入口，不可斜切廣場、操場或穿越建築。
+   因此這類目的地不用最短路徑，強制走東側脊線節點。 */
+const EAST_SPINE = [
+  { x: 54, z: -52 },    // 校門中心
+  { x: 59, z: -45 },    // 向左轉，警衛室西側
+  { x: 59.5, z: -38 },  // 入口廣場東側（銅像與警衛室之間）
+  { x: 60, z: -31 },    // B 棟東北角外
+  { x: 60, z: -22 }, { x: 60, z: -13 },
+  { x: 60, z: 2 }, { x: 60, z: 12 }, { x: 60, z: 27 },  // 文化走廊南下
+  { x: 60, z: 36 },     // B 棟東南角外（B／C／廚房之間的南側通道）
+];
+function needsEastRoute(place, from) {
+  if (from.z >= -40) return false;          // 已在校內南邊，不必繞回東側
+  if (place.code) {
+    if (place.building === "A") return false;
+    if (["A101", "A103", "B101", "B102"].includes(place.code)) return false;  // 幼兒園例外
+    return true;                            // B／C 棟一律向左走東側
+  }
+  return !["孔子銅像", "校門"].includes(place.name);
+}
+function eastRoute(from, to, place) {
+  let tail;
+  if (place.code && place.building === "B")
+    tail = [...EAST_SPINE, { x: 42, z: 36 }, { x: 42, z: 2 }, to];       // 繞 B 棟南端到西側入口
+  else if (place.code && place.building === "C")
+    tail = [...EAST_SPINE, to];                                           // 南側通道往西到 C 棟入口
+  else if (place.name === "警衛室")
+    tail = [...EAST_SPINE.slice(0, 2), to];
+  else if (place.name === "涼亭")
+    tail = [...EAST_SPINE.slice(0, 4), to];
+  else if (place.name === "文化走廊")
+    tail = [...EAST_SPINE.slice(0, 8), to];
+  else if (place.name === "司令台")
+    tail = [...EAST_SPINE, { x: 16, z: 36 }, { x: 16, z: -12 }, to];     // 南側往西再沿球場東側北上
+  else if (place.name === "學生活動中心")
+    tail = [...EAST_SPINE, { x: -44, z: 36 }, { x: -44, z: 10 }, to];
+  else
+    tail = [...EAST_SPINE, to];
+  const head = segClear(from, tail[0]) ? [{ x: from.x, z: from.z }]
+    : findRoute(from, tail[0]).slice(0, -1);
+  return [...head, ...tail];
+}
+function routeToPlace(place, to) {
+  const from = { x: player.pos.x, z: player.pos.z };
+  return needsEastRoute(place, from) ? eastRoute(from, to, place) : findRoute(from, to);
+}
+
 let routeGroup = null, routePath = [], autoWalk = false, routeTarget = null;
+let pendingRoom = null;   // 搜尋帶路記住的目標教室（進大樓/上下樓後自動續接）
+let routePhase = null;    // "entrance" | "stair-up" | "stair-down" | "door" | "landmark"
 function drawRoute(path) {
   if (routeGroup) { scene.remove(routeGroup); }
   routeGroup = new THREE.Group();
@@ -2127,14 +2234,48 @@ function drawRoute(path) {
   routeGroup.add(endFlag); flags.push(endFlag);
   scene.add(routeGroup);
 }
+// 進大樓或上下樓後，若有搜尋目標教室，自動續接走廊黃線（先到樓梯或直接到門口）
+function resumePendingGuide() {
+  if (!pendingRoom || !indoor.building || pendingRoom.building !== indoor.building) return false;
+  const p = pendingRoom, y = (indoor.floor - 1) * FLOOR_H;
+  if (indoor.floor === p.floor) {
+    const door = roomDoorIndoor(p);
+    routePath = [{ x: player.pos.x, z: player.pos.z, y }, { x: door.x, z: door.z, y }];
+    routeTarget = p; routePhase = "door"; drawRoute(routePath); autoWalk = true;
+    toast(`沿走廊前往 ${p.code} ${p.name} 門口`);
+  } else {
+    const st = INDOOR[p.building].stair;
+    routePath = [{ x: player.pos.x, z: player.pos.z, y }, { x: st.x, z: st.z, y }];
+    routeTarget = p; routePhase = indoor.floor < p.floor ? "stair-up" : "stair-down";
+    drawRoute(routePath); autoWalk = true;
+    toast(indoor.floor < p.floor
+      ? `先到樓梯上 ${p.floor}F，再自動帶到 ${p.code} ${p.name}`
+      : `先到樓梯下 ${p.floor}F，再自動帶到 ${p.code} ${p.name}`);
+  }
+  return true;
+}
+function onRouteArrive() {
+  const t = routeTarget, phase = routePhase;
+  routePhase = null;
+  if (!t) return;
+  if (phase === "entrance" && t.code) {
+    toast(`已到 ${t.building} 棟入口，按 E 進入${t.floor > 1 ? `再上 ${t.floor}F` : ""}，會自動帶到 ${t.code} ${t.name} 門口`);
+    return;   // pendingRoom 保留，進大樓後續接
+  }
+  if (phase === "stair-up" && t.code) { toast(`到樓梯了，按 E 上樓，之後自動帶到 ${t.code} ${t.name}`); return; }
+  if (phase === "stair-down" && t.code) { toast(`到樓梯了，按 Shift+E 或點「下樓」，之後自動帶到 ${t.code} ${t.name}`); return; }
+  toast(`到達 ${t.code ? t.code + " " : ""}${t.name}！`);
+  if (t.code) pendingRoom = null;
+}
 function goToPlace(place, auto = true) {
   showInfo(place);
+  pendingRoom = place.code ? place : null;
   if (place.code && indoor.building === place.building) {
     // 已在同一棟：切到該樓層，沿走廊畫黃線到門口
     if (indoor.floor !== place.floor) teleportFloor(place.building, place.floor);
     const door = roomDoorIndoor(place), y = (place.floor - 1) * FLOOR_H;
     routePath = [{ x: player.pos.x, z: player.pos.z, y }, { x: door.x, z: door.z, y }];
-    routeTarget = place; drawRoute(routePath);
+    routeTarget = place; routePhase = "door"; drawRoute(routePath);
     if (auto) { autoWalk = true; toast(`沿走廊前往 ${place.code} ${place.name}`); }
     return;
   }
@@ -2142,8 +2283,8 @@ function goToPlace(place, auto = true) {
   if (place.code) {
     // 戶外：黃線帶到該棟入口，再按 E 進入、上樓
     const e = INDOOR[place.building].entrance;
-    routePath = findRoute({ x: player.pos.x, z: player.pos.z }, e);
-    routeTarget = place; drawRoute(routePath);
+    routePath = routeToPlace(place, e);
+    routeTarget = place; routePhase = "entrance"; drawRoute(routePath);
     if (auto) {
       autoWalk = true;
       toast(place.floor > 1
@@ -2153,8 +2294,8 @@ function goToPlace(place, auto = true) {
     return;
   }
   const dest = { x: place._pos.doorX, z: place._pos.doorZ };
-  routePath = findRoute({ x: player.pos.x, z: player.pos.z }, dest);
-  routeTarget = place;
+  routePath = routeToPlace(place, dest);
+  routeTarget = place; routePhase = "landmark";
   drawRoute(routePath);
   if (auto) { autoWalk = true; toast(`跟著黃線走，前往 ${place.name}`); }
 }
@@ -2277,14 +2418,14 @@ function renderPanel() {
     const btn = document.createElement("button");
     btn.className = "chip";
     btn.textContent = `${r.code} ${r.name}`;
-    btn.onclick = () => { flyToRoom(r); };
+    btn.onclick = () => { $("layerPanel").classList.remove("open"); flyToRoom(r); };
     rc.appendChild(btn);
   }
   const lc = $("landmarkChips"); lc.innerHTML = "";
   for (const lm of (window.LANDMARKS || [])) {
     const btn = document.createElement("button");
     btn.className = "chip"; btn.textContent = lm.name;
-    btn.onclick = () => goToPlace(lm, true);
+    btn.onclick = () => { $("layerPanel").classList.remove("open"); goToPlace(lm, true); };
     lc.appendChild(btn);
   }
   $("visitSummary").textContent = `已探訪 ${visited.size} / ${rooms.length} 間。勾選代表已到現場確認；點教室名稱飛到門口。`;
@@ -2305,7 +2446,7 @@ function renderPanel() {
       saveVisited(); renderPanel();
       if (currentPlace && currentPlace.code === r.code) showInfo(r);
     };
-    row.onclick = () => flyToRoom(r);
+    row.onclick = () => { $("layerPanel").classList.remove("open"); flyToRoom(r); };
     vl.appendChild(row);
   }
 }
@@ -2353,7 +2494,16 @@ $("editSave").onclick = () => {
 $("editReset").onclick = () => {
   roomOverrides = {};
   try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
-  toast("已清除本機編輯，重新整理頁面回復 rooms.js 預設");
+  // 立即還原記憶體中的 name/note（不用重新整理），匯出也會是預設內容
+  for (const r of window.ROOMS) {
+    const def = ROOM_DEFAULTS[r.code];
+    if (def) { r.name = def.name; r.note = def.note; }
+    refreshSign(r);
+  }
+  rebuildSearchList(); renderPanel();
+  openEdit(window.ROOMS.find(r => r.code === $("editRoom").value));  // 刷新下拉選單名稱
+  if (currentPlace && currentPlace.code) showInfo(currentPlace);
+  toast("已回復預設：教室名稱與備註已還原");
 };
 $("editExport").onclick = () => {
   const lines = window.ROOMS.map(r => {
@@ -2393,8 +2543,23 @@ function currentInteraction() {
   if (indoor.building) {
     const conf = INDOOR[indoor.building], st = conf.stair;
     if (Math.hypot(player.pos.x - st.x, player.pos.z - st.z) < 3.2) {
-      if (indoor.floor < conf.floors) return { text: `上 ${indoor.floor + 1}F（Shift+E 下樓）`, act: down => teleportFloor(indoor.building, down && indoor.floor > 1 ? indoor.floor - 1 : indoor.floor + 1) };
-      return { text: `下 ${indoor.floor - 1}F`, act: () => teleportFloor(indoor.building, indoor.floor - 1) };
+      const canUp = indoor.floor < conf.floors, canDown = indoor.floor > 1;
+      return {
+        text: canUp && canDown ? `上 ${indoor.floor + 1}F／下 ${indoor.floor - 1}F`
+            : canUp ? `上 ${indoor.floor + 1}F` : `下 ${indoor.floor - 1}F`,
+        // 觸控 chip 依樓層顯示上樓/下樓按鈕（手機沒有 Shift）
+        actions: [
+          ...(canUp ? [{ label: `⬆ 上 ${indoor.floor + 1}F`, down: false }] : []),
+          ...(canDown ? [{ label: `⬇ 下 ${indoor.floor - 1}F`, down: true, alt: canUp }] : []),
+        ],
+        act: down => {
+          if (down) {
+            if (canDown) teleportFloor(indoor.building, indoor.floor - 1);
+            else toast("已在 1F，Shift+E 不會上樓（按 E 上樓）");
+          } else if (canUp) teleportFloor(indoor.building, indoor.floor + 1);
+          else toast(`已在頂樓 ${indoor.floor}F（Shift+E 下樓）`);
+        },
+      };
     }
     if (indoor.floor === 1) {
       const c = corridorCenter(indoor.building), e = conf.entrance;
@@ -2411,7 +2576,7 @@ function currentInteraction() {
   }
   return null;
 }
-$("promptChip").onclick = () => { const it = currentInteraction(); if (it) it.act(false); };
+$("promptChip").onclick = () => { const it = currentInteraction(); if (it) it.act(it.actions && it.actions.length === 1 ? it.actions[0].down : false); };
 
 /* 底部位置標籤：最近的教室／地標 */
 let locTimer = 0;
@@ -2446,8 +2611,32 @@ function updateLocationChip(now) {
   }
   const it = currentInteraction();
   const pc = $("promptChip");
-  if (it) { pc.innerHTML = `<kbd>E</kbd>${it.text}`; pc.style.display = "block"; }
-  else pc.style.display = "none";
+  if (it) {
+    const sig = it.text + "|" + (it.actions ? it.actions.map(a => a.label).join(",") : "");
+    if (pc._sig !== sig) {
+      pc._sig = sig;
+      if (it.actions && it.actions.length) {
+        pc.innerHTML = it.actions.map(a =>
+          `<button class="promptBtn${a.alt ? " alt" : ""}" data-down="${a.down ? 1 : 0}">${a.label}</button>`).join("");
+        pc.querySelectorAll(".promptBtn").forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const cur = currentInteraction();
+            if (cur) cur.act(btn.dataset.down === "1");
+          };
+        });
+      } else pc.innerHTML = `<kbd>E</kbd>${it.text}`;
+    }
+    pc.style.display = "block";
+  } else { pc.style.display = "none"; pc._sig = null; }
+
+  // 10 標籤距離淡出：遠處標籤變淡減少遮擋（鳥瞰/穿透時全顯示）
+  for (const l of roomLabels) {
+    if (!l.visible) continue;
+    if (birdView || xray) { l.material.opacity = 1; continue; }
+    const d = camera.position.distanceTo(l.position);
+    l.material.opacity = d < 70 ? 1 : Math.max(0.3, 1 - (d - 70) / 85);
+  }
 }
 
 /* ---------- 操作：鍵盤、拖曳、搖桿 ---------- */
@@ -2456,6 +2645,7 @@ addEventListener("keydown", e => {
   const tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea") return;
   keys[e.key.toLowerCase()] = true;
+  if (e.repeat && ["v", "m", "x", "c", "e"].includes(e.key.toLowerCase())) return;  // 長按不重複觸發
   if (e.key.toLowerCase() === "v") toggleView();
   if (e.key.toLowerCase() === "m") toggleBird();
   if (e.key.toLowerCase() === "x") toggleXray();
@@ -2576,7 +2766,7 @@ function animate() {
   if (keys.d || keys.arrowright) mx += 1;
   mx += joyVec.x; mz += joyVec.y;
   const manual = Math.hypot(mx, mz) > 0.12;
-  if (manual) { autoWalk = false; flyFocus = null; }
+  if (manual) { autoWalk = false; flyFocus = null; pendingRoom = null; routePhase = null; }
 
   player.moving = false;
   if (manual && started) {
@@ -2595,7 +2785,7 @@ function animate() {
       routePath.shift();
       if (!routePath.length) {
         autoWalk = false;
-        if (routeTarget) toast(`到達 ${routeTarget.code ? routeTarget.code + " " : ""}${routeTarget.name}！`);
+        onRouteArrive();
       }
     } else {
       player.pos.x += dx / d * player.speed * 1.15 * dt;
@@ -2636,10 +2826,24 @@ function animate() {
     camera.lookAt(look);
   } else {
     const focus = flyFocus || new THREE.Vector3(player.pos.x, player.pos.y + 1.7, player.pos.z);
-    const cx = focus.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-    const cz = focus.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-    const cy = Math.max(player.pos.y + 1.2, focus.y + Math.sin(camPitch) * camDist);
-    camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? 0.16 : 1);
+    const effDist = indoor.building ? Math.min(camDist, 7) : camDist;   // 室內限制拉遠距離
+    let cx = focus.x + Math.sin(camYaw) * Math.cos(camPitch) * effDist;
+    let cz = focus.z + Math.cos(camYaw) * Math.cos(camPitch) * effDist;
+    let cy = Math.max(player.pos.y + 1.2, focus.y + Math.sin(camPitch) * effDist);
+    if (indoor.building) {
+      // 鏡頭不可穿過教室牆與走廊端牆（可退到開窗外側，像娃娃屋視角）
+      const conf = INDOOR[indoor.building], corr = conf.corr;
+      if (conf.axis === "x") {
+        cx = THREE.MathUtils.clamp(cx, corr.minX - 0.4, corr.maxX + 0.4);
+        cz = indoor.building === "A" ? Math.max(cz, conf.wall + 0.25) : Math.min(cz, conf.wall - 0.25);
+      } else {
+        cz = THREE.MathUtils.clamp(cz, corr.minZ - 0.4, corr.maxZ + 0.4);
+        cx = Math.min(cx, conf.wall - 0.25);
+      }
+      cy = Math.min(cy, player.pos.y + FLOOR_H + 0.9);
+    }
+    if (snapCam) { camera.position.set(cx, cy, cz); snapCam = false; }
+    else camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? 0.16 : 1);
     camera.lookAt(focus);
   }
 
