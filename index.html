@@ -116,6 +116,85 @@
     #topbar .brand small { display: none; }
     #infoCard { bottom: 150px; }
   }
+
+  /* ---------- 深色工具列＋圖層面板（參考風格） ---------- */
+  #topbar { background: linear-gradient(180deg, rgba(10,14,20,.88), rgba(10,14,20,.55) 82%, transparent); }
+  #searchInput { background: rgba(18,24,32,.92); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+  #searchInput::placeholder { color: #9fb3c8; }
+  #goBtn { background: #ff5c8a; color: #fff; }
+  #goBtn:hover { background: #ff739c; }
+  .toolBtn { background: rgba(18,24,32,.92); color: #e8eef5; border: 1px solid rgba(255,255,255,.18); }
+  .toolBtn:hover { background: rgba(38,48,62,.95); }
+  .toolBtn.on { background: #ff5c8a; color: #fff; border-color: #ff5c8a; }
+  .toolBtn kbd { font-family: inherit; font-size: 10px; background: rgba(255,255,255,.18); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+  #infoCard { background: rgba(13,18,26,.96); color: #e8eef5; border: 1px solid rgba(255,255,255,.14); right: 14px; }
+  #infoCard .code { color: #ff7ba3; }
+  #infoCard .name { color: #fff; }
+  #infoCard .meta { color: #a9bccd; line-height: 1.7; }
+  #infoCard .equip { margin-top: 8px; font-size: 13px; line-height: 1.8; }
+  #infoCard .equip .tag { display:inline-block; border-radius:6px; padding:0 7px; font-size:11px; font-weight:800; margin-left:6px; }
+  #walkBtn { background: #ff5c8a; color: #fff; }
+  #flyBtn { background: rgba(255,255,255,.12); color: #fff; }
+  #editBtn2 { background: rgba(255,255,255,.12); color: #fff; }
+  #closeCard { color: #8fa5ba; }
+  #locChip {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 21;
+    background: rgba(13,18,26,.92); color: #fff; border: 1px solid rgba(255,255,255,.16);
+    padding: 7px 16px 7px 8px; border-radius: 999px; font-size: 14px; font-weight: 700;
+    display: none; align-items: center; gap: 9px; box-shadow: 0 6px 22px rgba(0,0,0,.35); white-space: nowrap;
+  }
+  #locChip .lc-code { background: #ff5c8a; color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 900; }
+  #promptChip {
+    position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 21;
+    background: rgba(13,18,26,.94); color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 14.5px; font-weight: 700; display: none; box-shadow: 0 6px 22px rgba(0,0,0,.4); cursor: pointer;
+  }
+  #promptChip kbd { background: #ff5c8a; border-radius: 6px; padding: 2px 9px; margin-right: 8px; font-family: inherit; }
+  #layerPanel {
+    position: fixed; top: 64px; right: 0; bottom: 0; z-index: 25; width: min(360px, 92vw);
+    background: rgba(10,15,22,.97); color: #e8eef5; border-left: 1px solid rgba(255,255,255,.12);
+    transform: translateX(105%); transition: transform .25s; overflow-y: auto; padding: 18px 18px 40px;
+  }
+  #layerPanel.open { transform: none; }
+  #layerPanel h2 { font-size: 19px; display:flex; justify-content:space-between; align-items:center; }
+  #layerPanel h3 { font-size: 15.5px; margin: 22px 0 8px; color: #fff; }
+  #layerPanel p.small { font-size: 12.5px; color: #93a9bd; line-height: 1.7; }
+  #layerClose { background: none; color: #93a9bd; font-size: 18px; padding: 4px 8px; }
+  .statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 12px 0; }
+  .statGrid .num { font-size: 26px; font-weight: 900; color: #fff; }
+  .statGrid .lbl { font-size: 12px; color: #93a9bd; }
+  .chipRow { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; }
+  .chip { padding: 7px 13px; font-size: 13px; background: rgba(255,255,255,.09); color: #dbe6f2; border: 1px solid rgba(255,255,255,.16); }
+  .chip:hover { background: rgba(255,255,255,.18); }
+  .chip.on { background: #ff5c8a; color: #fff; border-color: #ff5c8a; }
+  .chip .cnt { opacity: .75; font-size: 11.5px; margin-left: 4px; }
+  .visitItem { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .visitItem:hover { background: rgba(255,255,255,.07); }
+  .visitItem input { width: 18px; height: 18px; accent-color: #ff5c8a; flex: none; }
+  .visitItem .vcode { background: #ff5c8a; color:#fff; font-weight: 900; border-radius: 7px; padding: 2px 9px; font-size: 13px; flex: none; }
+  .visitItem .vname { font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .visitItem .vmeta { font-size: 11.5px; color: #93a9bd; flex: none; }
+  .visitItem.done .vname { color: #7e97ab; text-decoration: line-through; }
+  .progressBar { height: 9px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin: 8px 0 4px; }
+  .progressBar > div { height: 100%; background: linear-gradient(90deg,#ff5c8a,#ffb300); border-radius: 99px; transition: width .3s; }
+  #editModal {
+    position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); padding: 16px;
+  }
+  #editModal .box { background: #10161f; color: #e8eef5; border: 1px solid rgba(255,255,255,.15); border-radius: 18px; max-width: 460px; width: 100%; padding: 22px 24px; max-height: 90vh; overflow-y: auto; }
+  #editModal h2 { font-size: 19px; margin-bottom: 4px; }
+  #editModal label { display: block; font-size: 13px; color: #93a9bd; margin: 13px 0 5px; font-weight: 700; }
+  #editModal input, #editModal select {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.07); color: #fff; font-size: 15px; font-family: inherit; outline: none;
+  }
+  #editModal select option { color: #111; }
+  #editModal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #editModal .btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  #editModal .btnRow button { flex: 1 1 auto; padding: 11px 10px; font-size: 14px; }
+  #editSave { background: #ff5c8a; color: #fff; }
+  #editExport, #editReset, #editCancel { background: rgba(255,255,255,.12); color: #fff; }
+  @media (max-width: 640px) { #layerPanel { top: 0; } #locChip { bottom: 148px; } #promptChip { bottom: 196px; } }
 </style>
 </head>
 <body>
@@ -124,18 +203,17 @@
 <div id="topbar">
   <div class="brand">海湖國小 3D 校園<small>桃園市蘆竹區・HAIHU ELEMENTARY</small></div>
   <div id="searchWrap">
-    <input id="searchInput" list="roomList" placeholder="搜尋教室代號或班級，如 C101、一甲、孔子銅像" autocomplete="off">
+    <input id="searchInput" list="roomList" placeholder="找教室或地點：C101、一甲、孔子銅像…" autocomplete="off">
     <datalist id="roomList"></datalist>
     <button id="goBtn">帶我去</button>
   </div>
-  <div class="pillGroup" id="floorGroup">
-    <button data-floor="0" class="active">全部</button>
-    <button data-floor="1">1F</button>
-    <button data-floor="2">2F</button>
-    <button data-floor="3">3F</button>
-  </div>
-  <button class="toolBtn" id="viewBtn">第一人稱 (V)</button>
-  <button class="toolBtn" id="birdBtn">鳥瞰 (M)</button>
+  <button class="toolBtn" id="walkModeBtn">步行</button>
+  <button class="toolBtn" id="birdBtn">鳥瞰<kbd>M</kbd></button>
+  <button class="toolBtn" id="viewBtn">第三人稱<kbd>V</kbd></button>
+  <button class="toolBtn" id="xrayBtn">俯視穿透<kbd>X</kbd></button>
+  <button class="toolBtn" id="charBtn">角色<kbd>C</kbd></button>
+  <button class="toolBtn" id="editBtn">編輯教室</button>
+  <button class="toolBtn" id="layerBtn">圖層</button>
   <button class="toolBtn" id="helpBtn">說明</button>
 </div>
 
@@ -144,9 +222,54 @@
   <div class="code" id="cardCode"></div>
   <div class="name" id="cardName"></div>
   <div class="meta" id="cardMeta"></div>
+  <div class="equip" id="cardEquip"></div>
   <div class="btnRow">
     <button id="walkBtn">沿黃線走過去</button>
-    <button id="flyBtn">飛過去看</button>
+    <button id="flyBtn">飛到教室門口</button>
+    <button id="editBtn2">編輯</button>
+  </div>
+</div>
+
+
+<div id="locChip"><span class="lc-code" id="locCode"></span><span id="locText"></span></div>
+<div id="promptChip"></div>
+
+<aside id="layerPanel">
+  <h2>校園圖層 <button id="layerClose">✕</button></h2>
+  <h3>教室總覽</h3>
+  <div class="statGrid" id="roomStats"></div>
+  <p class="small">點樓層直接傳送到該棟走廊；點教室代號前往門口。</p>
+  <div class="chipRow" id="floorChips"></div>
+  <div class="chipRow" id="roomChips"></div>
+  <h3>地標</h3>
+  <div class="chipRow" id="landmarkChips"></div>
+  <h3>實地探訪</h3>
+  <p class="small" id="visitSummary"></p>
+  <div class="progressBar"><div id="visitBar" style="width:0%"></div></div>
+  <div class="chipRow" id="visitFilter">
+    <button class="chip on" data-vf="all">全部</button>
+    <button class="chip" data-vf="todo">還沒探訪</button>
+    <button class="chip" data-vf="done">已探訪</button>
+  </div>
+  <div id="visitList"></div>
+</aside>
+
+<div id="editModal">
+  <div class="box">
+    <h2>編輯教室</h2>
+    <p class="small" style="color:#93a9bd;font-size:12.5px;line-height:1.7">修改會存在這台裝置的瀏覽器（localStorage），不會上傳。班級換教室時改名稱即可。</p>
+    <label>教室</label>
+    <select id="editRoom"></select>
+    <label>班級／用途名稱</label>
+    <input id="editName" placeholder="如：一甲">
+    <label>備註</label>
+    <input id="editNote" placeholder="選填">
+    <div class="btnRow">
+      <button id="editSave">儲存</button>
+      <button id="editExport">匯出 rooms.js</button>
+      <button id="editReset">回復預設</button>
+      <button id="editCancel">關閉</button>
+    </div>
   </div>
 </div>
 
@@ -164,7 +287,11 @@
       <tr><td>M</td><td>鳥瞰全校 / 回到人物</td></tr>
       <tr><td>上方搜尋框</td><td>輸入教室代號或班級，人物會沿黃色路線自動走到門口</td></tr>
       <tr><td>點教室標籤</td><td>查看代號、班級與樓層資訊</td></tr>
-      <tr><td>樓層按鈕</td><td>只凸顯該樓層的教室標籤</td></tr>
+      <tr><td>E</td><td>進出大樓、上下樓梯（Shift+E 下樓）</td></tr>
+      <tr><td>X</td><td>俯視穿透：建築變透明看室內走廊</td></tr>
+      <tr><td>C</td><td>切換角色</td></tr>
+      <tr><td>圖層面板</td><td>教室總覽、樓層傳送、設備盤點、實地探訪清單</td></tr>
+      <tr><td>編輯教室</td><td>改班級名稱（存在本機，可匯出 rooms.js）</td></tr>
       <tr><td>手機</td><td>左下搖桿走路，手指拖曳轉視角</td></tr>
     </table>
     <button id="helpClose">知道了，開始逛校園</button>
@@ -424,21 +551,20 @@ const TRACK = { x: -18, z: -4 };
 }
 
 /* ---------- 文字標籤 Sprite ---------- */
-function makeTextSprite(main, sub, accent = "#0d47a1", width = 6.6) {
+function makeTextSprite(main, sub, accent = "#ff5c8a", width = 6.6) {
   const tex = canvasTexture(512, 168, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    const r = 34;
-    g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, r);
-    g.fillStyle = "rgba(255,255,255,0.96)"; g.fill();
-    g.lineWidth = 9; g.strokeStyle = accent; g.stroke();
-    g.fillStyle = accent; g.textAlign = "center"; g.textBaseline = "middle";
+    g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 34);
+    g.fillStyle = "rgba(13,18,26,0.94)"; g.fill();
+    g.lineWidth = 7; g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle";
     if (sub) {
-      g.font = "900 72px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
-      g.fillText(main, w / 2, 62);
-      g.fillStyle = "#37474f"; g.font = "700 44px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillStyle = "#ff7ba3"; g.font = "900 74px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillText(main, w / 2, 60);
+      g.fillStyle = "#ffffff"; g.font = "700 46px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
       g.fillText(sub, w / 2, 126);
     } else {
-      g.font = "900 76px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+      g.fillStyle = "#ffffff"; g.font = "900 72px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
       g.fillText(main, w / 2, h / 2 + 2);
     }
   });
@@ -483,6 +609,7 @@ function facadeTexture(base, trim, cols, floors) {
 
 const obstacles = [];   // {minX,maxX,minZ,maxZ} 碰撞與路線避障
 const buildingMeshes = [];
+const buildingGroups = {};
 function addObstacle(cx, cz, w, d) {
   obstacles.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
 }
@@ -516,6 +643,7 @@ function makeBuilding({ name, cx, cz, w, d, floors, base, trim, roofColor, awnin
     sp.position.set(cx, h + 3.1, cz); grp.add(sp);
   }
   scene.add(grp);
+  buildingGroups[name] = grp;
   addObstacle(cx, cz, w, d);
   return grp;
 }
@@ -546,6 +674,14 @@ const SLOT_LAYOUT = {
 const BUILDING_COLOR = { A: "#ef6c00", B: "#00897b", C: "#c2185b" };
 const roomLabels = [];
 const allPlaces = [...window.ROOMS, ...(window.LANDMARKS || [])];
+// 本機編輯覆寫（編輯教室存 localStorage，優先於 rooms.js）
+const OVERRIDE_KEY = "haihu3d.overrides";
+let roomOverrides = {};
+try { roomOverrides = JSON.parse(localStorage.getItem(OVERRIDE_KEY) || "{}"); } catch (e) { roomOverrides = {}; }
+for (const r of window.ROOMS) {
+  const ov = roomOverrides[r.code];
+  if (ov) { if (ov.name) r.name = ov.name; if (ov.note !== undefined) r.note = ov.note; }
+}
 
 function placePosition(p) {
   if (typeof p.x === "number") return { x: p.x, z: p.z, doorX: p.doorX ?? p.x, doorZ: p.doorZ ?? p.z + 4.6, labelY: 3.4 };
@@ -663,6 +799,262 @@ for (let f = 1; f <= 2; f++) awning(63, 45.2, f * FLOOR_H - 0.15, 2, 0x4db6ac, M
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 8.2),
     new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.85 }));
   banner.position.set(45.85, 4.4, 29); banner.rotation.y = -Math.PI / 2; scene.add(banner);
+}
+
+
+/* ============================================================
+   室內走廊（參考風格）：A/B/C 每層可進入
+   米色磁磚牆＋綠色下段＋藍色馬賽克端牆＋粉紅教室牌
+   ============================================================ */
+const INDOOR = {
+  A: { floors: 3, axis: "x", corr: { minX: 12.2, maxX: 47.8, minZ: -34.3, maxZ: -32.7 },
+       wall: -34.45, outer: -32.55, entrance: { x: 30, z: -30.2 }, stair: { x: 14.2, z: -33.5 }, label: "A 棟" },
+  B: { floors: 2, axis: "z", corr: { minX: 46.7, maxX: 48.3, minZ: -28.5, maxZ: 32.5 },
+       wall: 48.45, outer: 46.55, entrance: { x: 43.8, z: 2 }, stair: { x: 47.5, z: -26.5 }, label: "B 棟" },
+  C: { floors: 2, axis: "x", corr: { minX: -20.5, maxX: 40.5, minZ: 38.7, maxZ: 40.3 },
+       wall: 40.45, outer: 38.55, entrance: { x: 10, z: 35.8 }, stair: { x: -18.5, z: 39.5 }, label: "C 棟" },
+};
+const indoor = { building: null, floor: 1 };
+let xray = false;
+const interiorGroups = {};   // "A1" -> Group
+const signMeshes = [];       // 粉紅教室牌（可點）
+const ceilingMeshes = [];
+
+function corridorCenter(b) {
+  const c = INDOOR[b].corr;
+  return { x: (c.minX + c.maxX) / 2, z: (c.minZ + c.maxZ) / 2 };
+}
+function roomDoorIndoor(p) {
+  const conf = INDOOR[p.building], pos = placePosition(p);
+  if (conf.axis === "x") return { x: pos.x, z: (conf.corr.minZ + conf.corr.maxZ) / 2 };
+  return { x: (conf.corr.minX + conf.corr.maxX) / 2, z: pos.z };
+}
+function signTexture(p) {
+  return canvasTexture(420, 240, (g, w, h) => {
+    g.fillStyle = "#ff7ba3"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = "#1a1a1a"; g.textAlign = "center";
+    g.font = "900 104px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    g.fillText(p.code, w / 2, 128);
+    g.font = "700 52px 'Noto Sans TC','Microsoft JhengHei',sans-serif";
+    g.fillText(p.name, w / 2, 202);
+  });
+}
+function refreshSign(p) {
+  for (const m of signMeshes) if (m.userData.place === p) {
+    m.material.map = signTexture(p); m.material.needsUpdate = true;
+  }
+  for (const l of roomLabels) if (l.userData.place === p && p.code) {
+    const nl = makeTextSprite(p.code, p.name, "#ff5c8a", p.building === "A" ? 8.2 : 6.7);
+    l.material.map = nl.material.map; l.material.needsUpdate = true;
+  }
+}
+
+{
+  const creamTex = tileTexture("#f2ead8", "rgba(160,140,110,.45)");
+  creamTex.wrapS = creamTex.wrapT = THREE.RepeatWrapping; creamTex.repeat.set(10, 1.4);
+  const mosaicTex = canvasTexture(512, 512, (g, w, h) => {
+    const cols = ["#2e5f9e", "#356fae", "#274f82", "#7fa8c9", "#dfe9f2", "#4a86c4"];
+    for (let y = 0; y < h / 32; y++) for (let x = 0; x < w / 32; x++) {
+      g.fillStyle = cols[(x * 3 + y * 5) % cols.length];
+      g.fillRect(x * 32 + 2, y * 32 + 2, 28, 28);
+    }
+  });
+  mosaicTex.wrapS = mosaicTex.wrapT = THREE.RepeatWrapping; mosaicTex.repeat.set(2, 2);
+  const floorTex = canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = "#d7dad8"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8000; i++) {
+      g.fillStyle = ["#b9bfbc", "#eef0ee", "#9aa39e"][i % 3];
+      g.fillRect(Math.random() * w, Math.random() * h, 2.6, 2.6);
+    }
+    g.strokeStyle = "rgba(100,108,104,.55)"; g.lineWidth = 3;
+    for (let i = 0; i <= 4; i++) {
+      g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke();
+    }
+  });
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(14, 1);
+  const winTex = canvasTexture(512, 300, (g, w, h) => {
+    g.fillStyle = "#fdfdf8"; g.fillRect(0, 0, w, h);
+    const grad = g.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#cfe8d8"); grad.addColorStop(0.55, "#9fc9ae"); grad.addColorStop(1, "#d8efdf");
+    g.fillStyle = grad; g.fillRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = "#f5f5ee"; g.lineWidth = 12;
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke(); }
+    g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.35)";
+    g.beginPath(); g.moveTo(40, h); g.lineTo(210, 0); g.lineTo(300, 0); g.lineTo(150, h); g.fill();
+  });
+  const MATC = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.92 });
+  const greenMat = MAT(0x69b84f), creamMat = MATC(creamTex);
+
+  for (const b of ["A", "B", "C"]) {
+    const conf = INDOOR[b], corr = conf.corr;
+    const lenX = corr.maxX - corr.minX, lenZ = corr.maxZ - corr.minZ;
+    const cx = (corr.minX + corr.maxX) / 2, cz = (corr.minZ + corr.maxZ) / 2;
+    const alongX = conf.axis === "x";
+    for (let f = 1; f <= conf.floors; f++) {
+      const grp = new THREE.Group();
+      const y0 = (f - 1) * FLOOR_H;
+      grp.position.y = y0;
+      // 地板＋天花板
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(lenX + 1.6, lenZ + 1.6), MATC(floorTex));
+      fl.rotation.x = -Math.PI / 2; fl.position.set(cx, 0.06, cz); fl.receiveShadow = true; grp.add(fl);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(lenX + 1.6, lenZ + 1.6),
+        new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 1, side: THREE.DoubleSide }));
+      ceil.rotation.x = Math.PI / 2; ceil.position.set(cx, FLOOR_H - 0.12, cz);
+      grp.add(ceil); ceilingMeshes.push(ceil);
+      for (let i = 0; i < 6; i++) {  // 日光燈管
+        const t = -0.42 + i * 0.168;
+        const lamp = box(alongX ? 2.4 : 0.3, 0.08, alongX ? 0.3 : 2.4, 0xffffff,
+          alongX ? cx + t * lenX : cx, FLOOR_H - 0.22, alongX ? cz : cz + t * lenZ,
+          { emissive: 0xfff6dd, emissiveIntensity: 0.85 });
+        grp.add(lamp);
+      }
+      // 教室側牆：米色磁磚＋綠色下段
+      const wallLen = alongX ? lenX + 1.6 : lenZ + 1.6;
+      const mkWall = (hgt, yc, mat, at) => {
+        const m = alongX ? box(wallLen, hgt, 0.24, 0xffffff, cx, yc, at)
+                         : box(0.24, hgt, wallLen, 0xffffff, at, yc, cz);
+        m.material = mat; m.receiveShadow = true; grp.add(m); return m;
+      };
+      mkWall(FLOOR_H, FLOOR_H / 2, creamMat, conf.wall);
+      const greenAt = conf.wall + (b === "B" ? -0.14 : (b === "A" ? 0.14 : -0.14));
+      mkWall(1.12, 0.56, greenMat, greenAt);
+      // 外側牆：矮牆＋柱＋樑（開窗看校園）
+      const outerAt = conf.outer;
+      mkWall(1.0, 0.5, creamMat, outerAt);
+      mkWall(0.55, FLOOR_H - 0.28, creamMat, outerAt);
+      const nP = Math.floor(wallLen / 4);
+      for (let i = 0; i <= nP; i++) {
+        const t = -wallLen / 2 + i * (wallLen / nP);
+        const px = alongX ? cx + t : outerAt, pz = alongX ? outerAt : cz + t;
+        if (f === 1 && Math.hypot(px - conf.entrance.x, pz - conf.entrance.z) < 4.6 &&
+            Math.abs((alongX ? px : pz) - (alongX ? conf.entrance.x : conf.entrance.z)) < 1.8) continue;
+        grp.add(box(alongX ? 0.42 : 0.3, FLOOR_H, alongX ? 0.3 : 0.42, 0xf2ead8, px, FLOOR_H / 2, pz));
+      }
+      // 兩端藍色馬賽克牆
+      for (const endT of [-0.5, 0.5]) {
+        const ex = alongX ? cx + endT * (lenX + 1.4) : cx;
+        const ez = alongX ? cz : cz + endT * (lenZ + 1.4);
+        const m = alongX ? box(0.24, FLOOR_H, lenZ + 1.6, 0xffffff, ex, FLOOR_H / 2, ez)
+                         : box(lenX + 1.6, FLOOR_H, 0.24, 0xffffff, ex, FLOOR_H / 2, ez);
+        m.material = MATC(mosaicTex); grp.add(m);
+      }
+      // 每間教室：窗＋門＋粉紅牌
+      const faceDir = b === "A" ? 1 : -1;   // 朝走廊方向（A 往南、B 往西、C 往北）
+      for (const p of window.ROOMS.filter(r => r.building === b && r.floor === f)) {
+        const pos = placePosition(p), door = roomDoorIndoor(p);
+        const slotW = (p.span || 1) * (SLOT_LAYOUT[b].byFloor ? SLOT_LAYOUT[b].byFloor[f].size : SLOT_LAYOUT[b].size);
+        const winW = Math.min(slotW * 0.62, 5.2);
+        const off = (p.code === "C206") ? 2.6 : 0;   // 藏書室牌錯開圖書室門
+        const along = (alongX ? pos.x : pos.z) + off;
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(winW, 1.55), MATC(winTex));
+        const doorM = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.25),
+          new THREE.MeshStandardMaterial({ color: 0x7a4a35, roughness: 0.8 }));
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.89),
+          new THREE.MeshStandardMaterial({ map: signTexture(p), roughness: 0.7 }));
+        sign.userData.place = p; signMeshes.push(sign);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), MAT(0xffd54f));
+        if (alongX) {
+          const wz = conf.wall + faceDir * 0.16;
+          win.position.set(along - slotW * 0.08, 1.95, wz); if (faceDir < 0) win.rotation.y = Math.PI;
+          doorM.position.set(along + slotW * 0.3, 1.13, wz); if (faceDir < 0) doorM.rotation.y = Math.PI;
+          sign.position.set(along + slotW * 0.3 + 1.15, 2.15, wz + faceDir * 0.03); if (faceDir < 0) sign.rotation.y = Math.PI;
+          knob.position.set(along + slotW * 0.3 - 0.42, 1.05, wz + faceDir * 0.06);
+        } else {
+          const wx = conf.wall + faceDir * 0.16;
+          win.position.set(wx, 1.95, along - slotW * 0.08); win.rotation.y = -Math.PI / 2;
+          doorM.position.set(wx, 1.13, along + slotW * 0.3); doorM.rotation.y = -Math.PI / 2;
+          sign.position.set(wx + faceDir * 0.03, 2.15, along + slotW * 0.3 + 1.15); sign.rotation.y = -Math.PI / 2;
+          knob.position.set(wx + faceDir * 0.06, 1.05, along + slotW * 0.3 - 0.42);
+        }
+        grp.add(win, doorM, sign, knob);
+      }
+      // 樓梯（視覺）＋牌子
+      const st = conf.stair;
+      for (let i = 0; i < 7; i++) {
+        const t = i * 0.42;
+        const sx = alongX ? st.x + 1.6 + t : st.x, sz = alongX ? st.z : st.z + 1.6 + t;
+        grp.add(box(alongX ? 0.44 : 1.5, 0.18 + i * 0.16, alongX ? 1.5 : 0.44, 0xb8b0a0, sx, (0.18 + i * 0.16) / 2, sz));
+      }
+      const stairSign = makeTextSprite("樓梯", f < conf.floors ? "E 上樓" : "Shift+E 下樓", "#1565c0", 3.4);
+      stairSign.position.set(st.x, 2.7, st.z); grp.add(stairSign);
+      if (f === 1) {
+        const exitSign = makeTextSprite("出口", "E 離開大樓", "#2e7d32", 3.4);
+        const ec = corridorCenter(b);
+        exitSign.position.set(alongX ? conf.entrance.x : ec.x, 2.7, alongX ? ec.z : conf.entrance.z);
+        grp.add(exitSign);
+      }
+      grp.visible = false;
+      scene.add(grp);
+      interiorGroups[b + f] = grp;
+    }
+  }
+}
+
+function refreshVisibility() {
+  for (const [key, grp] of Object.entries(interiorGroups)) {
+    const b = key[0], f = Number(key[1]);
+    grp.visible = xray || (indoor.building === b && indoor.floor === f);
+  }
+  for (const ceil of ceilingMeshes) ceil.visible = !xray && !!indoor.building;
+  for (const b of ["A", "B", "C"]) {
+    const grp = buildingGroups[b + " 棟"];
+    if (!grp) continue;
+    const inside = indoor.building === b;
+    grp.visible = !inside;
+    grp.traverse(o => {
+      if (o.isMesh && o.material && o.material.transparent !== undefined) {
+        if (xray && !inside) { o.material.transparent = true; o.material.opacity = 0.16; o.material.depthWrite = false; }
+        else { o.material.transparent = false; o.material.opacity = 1; o.material.depthWrite = true; }
+      }
+    });
+  }
+  for (const l of roomLabels) {
+    const p = l.userData.place;
+    l.visible = !indoor.building || p.building !== indoor.building;
+  }
+}
+function setIndoor(b, f, pos) {
+  indoor.building = b; indoor.floor = f;
+  player.pos.set(pos.x, (f - 1) * FLOOR_H, pos.z);
+  autoWalk = false; flyFocus = null; birdView = false;
+  camDist = Math.min(camDist, 4.8); camPitch = Math.min(camPitch, 0.3);
+  refreshVisibility(); updateViewButtons();
+}
+function exitIndoor() {
+  const b = indoor.building; if (!b) return;
+  indoor.building = null; indoor.floor = 1;
+  const e = INDOOR[b].entrance;
+  player.pos.set(e.x, 0, e.z);
+  camDist = Math.max(camDist, 10);
+  refreshVisibility();
+  toast(`離開 ${INDOOR[b].label}，回到校園`);
+}
+function enterBuilding(b, f = 1) {
+  const c = corridorCenter(b), e = INDOOR[b].entrance;
+  const pos = INDOOR[b].axis === "x" ? { x: e.x, z: c.z } : { x: c.x, z: e.z };
+  setIndoor(b, f, pos);
+  toast(`進入 ${INDOOR[b].label} ${f}F 走廊（E 進出、樓梯上下樓）`);
+}
+function teleportFloor(b, f) {
+  const st = INDOOR[b].stair;
+  setIndoor(b, f, { x: st.x, z: st.z });
+  toast(`${INDOOR[b].label} ${f}F 走廊`);
+}
+function flyToRoom(p) {
+  if (!p.code) {
+    flyFocus = new THREE.Vector3(p._pos.doorX, 1.6, p._pos.doorZ);
+    birdView = false; camDist = 20; camPitch = 0.62; updateViewButtons();
+    toast(`飛到 ${p.name} 前方`);
+    return;
+  }
+  const door = roomDoorIndoor(p);
+  setIndoor(p.building, p.floor, door);
+  camYaw = p.building === "A" ? Math.PI : p.building === "C" ? 0 : -Math.PI / 2;
+  showInfo(p);
+  toast(`已到 ${p.code} ${p.name} 門口（${p.building} 棟 ${p.floor}F）`);
 }
 
 /* ============================================================
@@ -1622,6 +2014,14 @@ buildCharacter(CHARACTERS[0]);
 /* ---------- 碰撞 ---------- */
 const BOUNDS = { minX: -71, maxX: 78.5, minZ: -60.5, maxZ: 61.5 }; // 含校門外道路出生區
 function collide(p, radius = 0.55) {
+  if (indoor.building) {
+    const c = INDOOR[indoor.building].corr;
+    p.x = THREE.MathUtils.clamp(p.x, c.minX, c.maxX);
+    p.z = THREE.MathUtils.clamp(p.z, c.minZ, c.maxZ);
+    p.y = (indoor.floor - 1) * FLOOR_H;
+    return;
+  }
+  p.y = 0;
   p.x = THREE.MathUtils.clamp(p.x, BOUNDS.minX, BOUNDS.maxX);
   p.z = THREE.MathUtils.clamp(p.z, BOUNDS.minZ, BOUNDS.maxZ);
   if (p.z < -53) p.x = THREE.MathUtils.clamp(p.x, 36, 72);  // 校門外只在門前道路活動，不沿路走遠
@@ -1704,7 +2104,7 @@ let routeGroup = null, routePath = [], autoWalk = false, routeTarget = null;
 function drawRoute(path) {
   if (routeGroup) { scene.remove(routeGroup); }
   routeGroup = new THREE.Group();
-  const pts = path.map(p => new THREE.Vector3(p.x, 0.22, p.z));
+  const pts = path.map(p => new THREE.Vector3(p.x, (p.y || 0) + 0.22, p.z));
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], len = a.distanceTo(b);
     const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 10),
@@ -1718,22 +2118,45 @@ function drawRoute(path) {
   }
   // 終點旗標
   const end = pts[pts.length - 1];
-  const pole = cyl(0.06, 0.06, 3.2, 0xffffff, end.x, 1.6, end.z, 8);
+  const pole = cyl(0.06, 0.06, 3.2, 0xffffff, end.x, end.y + 1.6, end.z, 8);
   routeGroup.add(pole);
   const flagGeo = new THREE.PlaneGeometry(1.7, 1.0, 8, 4);
   const endFlag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ color: 0xff5722, side: THREE.DoubleSide }));
-  endFlag.position.set(end.x + 0.88, 2.75, end.z);
+  endFlag.position.set(end.x + 0.88, end.y + 2.75, end.z);
   endFlag.userData.base = flagGeo.attributes.position.array.slice();
   routeGroup.add(endFlag); flags.push(endFlag);
   scene.add(routeGroup);
 }
 function goToPlace(place, auto = true) {
+  showInfo(place);
+  if (place.code && indoor.building === place.building) {
+    // 已在同一棟：切到該樓層，沿走廊畫黃線到門口
+    if (indoor.floor !== place.floor) teleportFloor(place.building, place.floor);
+    const door = roomDoorIndoor(place), y = (place.floor - 1) * FLOOR_H;
+    routePath = [{ x: player.pos.x, z: player.pos.z, y }, { x: door.x, z: door.z, y }];
+    routeTarget = place; drawRoute(routePath);
+    if (auto) { autoWalk = true; toast(`沿走廊前往 ${place.code} ${place.name}`); }
+    return;
+  }
+  if (indoor.building) exitIndoor();
+  if (place.code) {
+    // 戶外：黃線帶到該棟入口，再按 E 進入、上樓
+    const e = INDOOR[place.building].entrance;
+    routePath = findRoute({ x: player.pos.x, z: player.pos.z }, e);
+    routeTarget = place; drawRoute(routePath);
+    if (auto) {
+      autoWalk = true;
+      toast(place.floor > 1
+        ? `跟著黃線到 ${place.building} 棟入口，按 E 進入再上 ${place.floor}F 找 ${place.code} ${place.name}`
+        : `跟著黃線到 ${place.building} 棟入口，按 E 進入找 ${place.code} ${place.name}`);
+    }
+    return;
+  }
   const dest = { x: place._pos.doorX, z: place._pos.doorZ };
   routePath = findRoute({ x: player.pos.x, z: player.pos.z }, dest);
   routeTarget = place;
   drawRoute(routePath);
-  showInfo(place);
-  if (auto) { autoWalk = true; toast(`跟著黃線走，前往 ${place.code ? place.code + " " : ""}${place.name}`); }
+  if (auto) { autoWalk = true; toast(`跟著黃線走，前往 ${place.name}`); }
 }
 
 /* ---------- 搜尋、資訊卡、樓層篩選 ---------- */
@@ -1755,24 +2178,30 @@ function findPlace(query) {
     || allPlaces.find(p => p.name.includes(query.trim()));
 }
 let currentPlace = null;
+function equipLine(label, eq) {
+  if (!eq) return "";
+  const brand = typeof eq === "string" ? eq : (eq.brand || "");
+  const year = typeof eq === "object" && eq.year ? ` ${eq.year}年` : "";
+  if (!brand && !year) return "";
+  return `<div>🖥 ${label}：${brand}${year}</div>`;
+}
 function showInfo(p) {
   currentPlace = p;
   $("cardCode").textContent = p.code || p.name;
   $("cardName").textContent = p.code ? p.name : "";
   const where = p.code ? `${p.building} 棟 ${p.floor}F` : `${p.building}${p.floor ? " " + p.floor + "F" : ""}`;
   $("cardMeta").innerHTML = `位置：${where}` + (p.note ? `<br>${p.note}` : "")
-    + (p.code ? `<br>教室代號 ${p.code}，目前為「${p.name}」` : "");
+    + (p.code ? `<br>教室代號 ${p.code}，目前為「${p.name}」` : "")
+    + (p.code && visited.has(p.code) ? `<br>✓ 已實地探訪` : "");
+  $("cardEquip").innerHTML = equipLine("班級電腦", p.pc) + equipLine("觸屏", p.display);
+  $("walkBtn").textContent = p.code ? "沿黃線到入口" : "沿黃線走過去";
+  $("flyBtn").textContent = p.code ? "飛到教室門口" : "飛過去看";
   $("infoCard").style.display = "block";
 }
 $("closeCard").onclick = () => $("infoCard").style.display = "none";
 $("walkBtn").onclick = () => { if (currentPlace) goToPlace(currentPlace, true); };
 let flyFocus = null;
-$("flyBtn").onclick = () => {
-  if (!currentPlace) return;
-  flyFocus = new THREE.Vector3(currentPlace._pos.doorX, 1.6, currentPlace._pos.doorZ);
-  birdView = false; camDist = 20; camPitch = 0.62;
-  toast(`飛到 ${currentPlace.code || ""} ${currentPlace.name} 前方（按 WASD 回到角色）`);
-};
+$("flyBtn").onclick = () => { if (currentPlace) flyToRoom(currentPlace); };
 function doSearch() {
   const p = findPlace($("searchInput").value);
   if (!p) { toast("找不到這個教室，試試代號如 C101，或班級如一甲"); return; }
@@ -1782,19 +2211,6 @@ function doSearch() {
 $("goBtn").onclick = doSearch;
 $("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
 
-$("floorGroup").addEventListener("click", e => {
-  const btn = e.target.closest("button"); if (!btn) return;
-  document.querySelectorAll("#floorGroup button").forEach(b => b.classList.toggle("active", b === btn));
-  const f = Number(btn.dataset.floor);
-  for (const label of roomLabels) {
-    const p = label.userData.place;
-    const on = f === 0 || p.floor === f || !p.code;
-    label.material.opacity = on ? 1 : 0.14;
-    const s = label.userData.baseScale || (label.userData.baseScale = label.scale.clone());
-    label.scale.copy(s).multiplyScalar(on && f !== 0 ? 1.22 : 1);
-  }
-});
-
 let toastTimer = null;
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.style.display = "block";
@@ -1802,12 +2218,249 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.style.display = "none", 3400);
 }
 
+
+/* ---------- 工具列／圖層面板／編輯教室／探訪清單 ---------- */
+const VISIT_KEY = "haihu3d.visited";
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(VISIT_KEY) || "[]")); } catch (e) { visited = new Set(); }
+function saveVisited() { try { localStorage.setItem(VISIT_KEY, JSON.stringify([...visited])); } catch (e) {} }
+
+function updateViewButtons() {
+  $("viewBtn").innerHTML = (firstPerson ? "第一人稱" : "第三人稱") + "<kbd>V</kbd>";
+  $("viewBtn").classList.toggle("on", firstPerson);
+  $("birdBtn").classList.toggle("on", birdView);
+  $("xrayBtn").classList.toggle("on", xray);
+  $("walkModeBtn").classList.toggle("on", !birdView && !firstPerson);
+}
+$("walkModeBtn").onclick = () => {
+  birdView = false; firstPerson = false; flyFocus = null;
+  if (!indoor.building) camDist = Math.max(camDist, 10);
+  updateViewButtons(); toast("步行模式");
+};
+$("xrayBtn").onclick = () => toggleXray();
+function toggleXray() {
+  xray = !xray;
+  if (xray && !indoor.building) { birdView = true; }
+  refreshVisibility(); updateViewButtons();
+  toast(xray ? "俯視穿透：建築變透明，可看室內走廊（X 關閉）" : "關閉穿透");
+}
+$("charBtn").onclick = () => cycleCharacter();
+function cycleCharacter() {
+  selectedChar = (selectedChar + 1) % CHARACTERS.length;
+  buildCharacter(CHARACTERS[selectedChar]);
+  charRow.querySelectorAll(".charCard").forEach((el, j) => el.classList.toggle("selected", j === selectedChar));
+  toast(`角色：${CHARACTERS[selectedChar].name}`);
+}
+$("layerBtn").onclick = () => { $("layerPanel").classList.toggle("open"); renderPanel(); };
+$("layerClose").onclick = () => $("layerPanel").classList.remove("open");
+
+let visitFilter = "all";
+function renderPanel() {
+  const rooms = window.ROOMS;
+  const byB = b => rooms.filter(r => r.building === b).length;
+  $("roomStats").innerHTML =
+    `<div><div class="num">${rooms.length}</div><div class="lbl">間教室／處室</div></div>
+     <div><div class="num">${visited.size}<span style="font-size:15px;color:#93a9bd"> / ${rooms.length}</span></div><div class="lbl">已實地探訪</div></div>
+     <div><div class="num">${byB("A")}</div><div class="lbl">A 棟（3 層）</div></div>
+     <div><div class="num">${byB("B")} + ${byB("C")}</div><div class="lbl">B 棟 + C 棟</div></div>`;
+  const fc = $("floorChips"); fc.innerHTML = "";
+  for (const b of ["A", "B", "C"]) for (let f = 1; f <= INDOOR[b].floors; f++) {
+    const n = rooms.filter(r => r.building === b && r.floor === f).length;
+    const btn = document.createElement("button");
+    btn.className = "chip" + (indoor.building === b && indoor.floor === f ? " on" : "");
+    btn.innerHTML = `${b} 棟 ${f}F<span class="cnt">${n} 間</span>`;
+    btn.onclick = () => { teleportFloor(b, f); renderPanel(); };
+    fc.appendChild(btn);
+  }
+  const rc = $("roomChips"); rc.innerHTML = "";
+  for (const r of rooms) {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.textContent = `${r.code} ${r.name}`;
+    btn.onclick = () => { flyToRoom(r); };
+    rc.appendChild(btn);
+  }
+  const lc = $("landmarkChips"); lc.innerHTML = "";
+  for (const lm of (window.LANDMARKS || [])) {
+    const btn = document.createElement("button");
+    btn.className = "chip"; btn.textContent = lm.name;
+    btn.onclick = () => goToPlace(lm, true);
+    lc.appendChild(btn);
+  }
+  $("visitSummary").textContent = `已探訪 ${visited.size} / ${rooms.length} 間。勾選代表已到現場確認；點教室名稱飛到門口。`;
+  $("visitBar").style.width = (rooms.length ? visited.size / rooms.length * 100 : 0) + "%";
+  const vl = $("visitList"); vl.innerHTML = "";
+  for (const r of rooms) {
+    const done = visited.has(r.code);
+    if (visitFilter === "done" && !done) continue;
+    if (visitFilter === "todo" && done) continue;
+    const row = document.createElement("div");
+    row.className = "visitItem" + (done ? " done" : "");
+    row.innerHTML = `<input type="checkbox" ${done ? "checked" : ""}>
+      <span class="vcode">${r.code}</span><span class="vname">${r.name}</span>
+      <span class="vmeta">${r.building} 棟 ${r.floor}F</span>`;
+    row.querySelector("input").onclick = e => {
+      e.stopPropagation();
+      if (e.target.checked) visited.add(r.code); else visited.delete(r.code);
+      saveVisited(); renderPanel();
+      if (currentPlace && currentPlace.code === r.code) showInfo(r);
+    };
+    row.onclick = () => flyToRoom(r);
+    vl.appendChild(row);
+  }
+}
+$("visitFilter").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  visitFilter = btn.dataset.vf;
+  document.querySelectorAll("#visitFilter button").forEach(b => b.classList.toggle("on", b === btn));
+  renderPanel();
+});
+
+/* 編輯教室（名稱＋備註，本機儲存，可匯出 rooms.js） */
+function openEdit(place) {
+  const sel = $("editRoom");
+  sel.innerHTML = "";
+  for (const r of window.ROOMS) {
+    const opt = document.createElement("option");
+    opt.value = r.code; opt.textContent = `${r.code} ${r.name}（${r.building} 棟 ${r.floor}F）`;
+    sel.appendChild(opt);
+  }
+  sel.value = (place && place.code) ? place.code : window.ROOMS[0].code;
+  fillEdit();
+  $("editModal").style.display = "flex";
+}
+function fillEdit() {
+  const r = window.ROOMS.find(x => x.code === $("editRoom").value);
+  if (!r) return;
+  $("editName").value = r.name || "";
+  $("editNote").value = r.note || "";
+}
+$("editRoom").addEventListener("change", fillEdit);
+$("editBtn").onclick = () => openEdit(currentPlace);
+$("editBtn2").onclick = () => openEdit(currentPlace);
+$("editCancel").onclick = () => $("editModal").style.display = "none";
+$("editSave").onclick = () => {
+  const r = window.ROOMS.find(x => x.code === $("editRoom").value);
+  if (!r) return;
+  r.name = $("editName").value.trim() || r.name;
+  r.note = $("editNote").value.trim();
+  roomOverrides[r.code] = { name: r.name, note: r.note };
+  try { localStorage.setItem(OVERRIDE_KEY, JSON.stringify(roomOverrides)); } catch (e) {}
+  refreshSign(r); rebuildSearchList(); renderPanel();
+  if (currentPlace && currentPlace.code === r.code) showInfo(r);
+  toast(`已更新 ${r.code}「${r.name}」（存在本機）`);
+};
+$("editReset").onclick = () => {
+  roomOverrides = {};
+  try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
+  toast("已清除本機編輯，重新整理頁面回復 rooms.js 預設");
+};
+$("editExport").onclick = () => {
+  const lines = window.ROOMS.map(r => {
+    const extra = [
+      r.span ? `span: ${r.span}` : "",
+      r.note ? `note: ${JSON.stringify(r.note)}` : "",
+      r.pc ? `pc: ${JSON.stringify(r.pc)}` : "",
+      r.display ? `display: ${JSON.stringify(r.display)}` : "",
+    ].filter(Boolean).join(", ");
+    return `  { code: "${r.code}", name: ${JSON.stringify(r.name)}, building: "${r.building}", floor: ${r.floor}, slot: ${r.slot}${extra ? ", " + extra : ""} },`;
+  });
+  const lm = (window.LANDMARKS || []).map(l =>
+    `  { code: "", name: ${JSON.stringify(l.name)}, building: ${JSON.stringify(l.building)}, floor: ${l.floor || 1}, slot: ${l.slot || 0}` +
+    (typeof l.x === "number" ? `, x: ${l.x}, z: ${l.z}` : "") +
+    (l.doorX !== undefined ? `, doorX: ${l.doorX}, doorZ: ${l.doorZ}` : "") +
+    (l.note ? `, note: ${JSON.stringify(l.note)}` : "") + " },");
+  const text = `// 海湖國小 3D 校園 — 教室代號對應表（由編輯教室匯出）\n// 換班只改 name；pc / display 為選填設備欄位（{ brand, year }），之後盤點再填。\nwindow.ROOMS = [\n${lines.join("\n")}\n];\n\nwindow.LANDMARKS = [\n${lm.join("\n")}\n];\n`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+  a.download = "rooms.js"; a.click();
+  URL.revokeObjectURL(a.href);
+  toast("已匯出 rooms.js，可上傳 GitHub 取代舊檔");
+};
+function rebuildSearchList() {
+  roomList.innerHTML = "";
+  for (const p of allPlaces) {
+    const opt = document.createElement("option");
+    opt.value = p.code ? `${p.code} ${p.name}` : p.name;
+    opt.label = p.code ? `${p.building} 棟 ${p.floor}F` : (p.note || "");
+    roomList.appendChild(opt);
+  }
+}
+
+/* E 互動：進出大樓／上下樓 */
+function currentInteraction() {
+  if (!started) return null;
+  if (indoor.building) {
+    const conf = INDOOR[indoor.building], st = conf.stair;
+    if (Math.hypot(player.pos.x - st.x, player.pos.z - st.z) < 3.2) {
+      if (indoor.floor < conf.floors) return { text: `上 ${indoor.floor + 1}F（Shift+E 下樓）`, act: down => teleportFloor(indoor.building, down && indoor.floor > 1 ? indoor.floor - 1 : indoor.floor + 1) };
+      return { text: `下 ${indoor.floor - 1}F`, act: () => teleportFloor(indoor.building, indoor.floor - 1) };
+    }
+    if (indoor.floor === 1) {
+      const c = corridorCenter(indoor.building), e = conf.entrance;
+      const ex = conf.axis === "x" ? e.x : c.x, ez = conf.axis === "x" ? c.z : e.z;
+      if (Math.hypot(player.pos.x - ex, player.pos.z - ez) < 3.4)
+        return { text: `離開 ${conf.label}`, act: () => exitIndoor() };
+    }
+    return null;
+  }
+  for (const b of ["A", "B", "C"]) {
+    const e = INDOOR[b].entrance;
+    if (Math.hypot(player.pos.x - e.x, player.pos.z - e.z) < 4.2)
+      return { text: `進入 ${INDOOR[b].label}`, act: () => enterBuilding(b, 1) };
+  }
+  return null;
+}
+$("promptChip").onclick = () => { const it = currentInteraction(); if (it) it.act(false); };
+
+/* 底部位置標籤：最近的教室／地標 */
+let locTimer = 0;
+function updateLocationChip(now) {
+  if (now - locTimer < 250) return;
+  locTimer = now;
+  const chip = $("locChip");
+  if (!started) { chip.style.display = "none"; return; }
+  let best = null, bestD = 1e9;
+  for (const p of allPlaces) {
+    let d;
+    if (p.code && indoor.building === p.building && indoor.floor === p.floor) {
+      const door = roomDoorIndoor(p);
+      d = Math.hypot(player.pos.x - door.x, player.pos.z - door.z);
+    } else if (p.code) continue;
+    else if (!indoor.building) d = Math.hypot(player.pos.x - p._pos.x, player.pos.z - p._pos.z);
+    else continue;
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  if (best && bestD < (best.code ? 7 : 14)) {
+    $("locCode").textContent = best.code || "地標";
+    $("locText").textContent = best.code
+      ? `${best.name}・${best.building} 棟 ${best.floor}F`
+      : best.name;
+    chip.style.display = "flex";
+  } else if (indoor.building) {
+    $("locCode").textContent = indoor.building + " 棟";
+    $("locText").textContent = `${indoor.floor}F 走廊`;
+    chip.style.display = "flex";
+  } else {
+    chip.style.display = "none";
+  }
+  const it = currentInteraction();
+  const pc = $("promptChip");
+  if (it) { pc.innerHTML = `<kbd>E</kbd>${it.text}`; pc.style.display = "block"; }
+  else pc.style.display = "none";
+}
+
 /* ---------- 操作：鍵盤、拖曳、搖桿 ---------- */
 const keys = {};
 addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === "v") toggleView();
   if (e.key.toLowerCase() === "m") toggleBird();
+  if (e.key.toLowerCase() === "x") toggleXray();
+  if (e.key.toLowerCase() === "c") cycleCharacter();
+  if (e.key.toLowerCase() === "e") { const it = currentInteraction(); if (it) it.act(e.shiftKey); }
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault();
 });
 addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
@@ -1816,12 +2469,12 @@ let camYaw = Math.PI, camPitch = 0.34, camDist = 12.5;   // 出生在校門外�
 let firstPerson = false, birdView = false;
 function toggleView() {
   firstPerson = !firstPerson; birdView = false;
-  $("viewBtn").textContent = firstPerson ? "第三人稱 (V)" : "第一人稱 (V)";
+  updateViewButtons();
   toast(firstPerson ? "第一人稱視角" : "第三人稱視角");
 }
 function toggleBird() {
   birdView = !birdView;
-  $("birdBtn").textContent = birdView ? "回到角色 (M)" : "鳥瞰 (M)";
+  updateViewButtons();
   toast(birdView ? "鳥瞰全校（拖曳可旋轉）" : "回到角色身邊");
 }
 $("viewBtn").onclick = toggleView;
@@ -1862,7 +2515,7 @@ canvas.addEventListener("pointerup", e => {
 canvas.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); dragging = false; });
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
-  camDist = THREE.MathUtils.clamp(camDist * (e.deltaY > 0 ? 1.12 : 0.89), 5, 60);
+  camDist = THREE.MathUtils.clamp(camDist * (e.deltaY > 0 ? 1.12 : 0.89), 3.5, 60);
 }, { passive: false });
 if (matchMedia("(pointer: coarse)").matches) document.body.classList.add("touch");
 
@@ -1891,7 +2544,9 @@ const raycaster = new THREE.Raycaster();
 function pickAt(px, py) {
   const ndc = new THREE.Vector2(px / innerWidth * 2 - 1, -(py / innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hitLabel = raycaster.intersectObjects(roomLabels.filter(l => l.material.opacity > 0.5))[0];
+  const hitSign = raycaster.intersectObjects(signMeshes.filter(m => m.parent && m.parent.visible))[0];
+  if (hitSign) { showInfo(hitSign.object.userData.place); return; }
+  const hitLabel = raycaster.intersectObjects(roomLabels.filter(l => l.visible && l.material.opacity > 0.5))[0];
   if (hitLabel) { flyFocus = null; goToPlace(hitLabel.object.userData.place, false); return; }
   const hitB = raycaster.intersectObjects(buildingMeshes)[0];
   if (hitB) toast(hitB.object.userData.buildingName + "（點教室標籤或搜尋代號看詳細資訊）");
@@ -1973,17 +2628,17 @@ function animate() {
     camera.position.set(c.x + Math.sin(camYaw) * 95, 105, c.z + Math.cos(camYaw) * 95);
     camera.lookAt(c);
   } else if (firstPerson) {
-    camera.position.set(player.pos.x, 2.05, player.pos.z);
+    camera.position.set(player.pos.x, player.pos.y + 2.05, player.pos.z);
     const look = new THREE.Vector3(
       player.pos.x - Math.sin(camYaw) * Math.cos(camPitch),
-      2.05 - Math.sin(camPitch) * 1.4,
+      player.pos.y + 2.05 - Math.sin(camPitch) * 1.4,
       player.pos.z - Math.cos(camYaw) * Math.cos(camPitch));
     camera.lookAt(look);
   } else {
-    const focus = flyFocus || new THREE.Vector3(player.pos.x, 1.7, player.pos.z);
+    const focus = flyFocus || new THREE.Vector3(player.pos.x, player.pos.y + 1.7, player.pos.z);
     const cx = focus.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
     const cz = focus.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-    const cy = Math.max(1.6, focus.y + Math.sin(camPitch) * camDist);
+    const cy = Math.max(player.pos.y + 1.2, focus.y + Math.sin(camPitch) * camDist);
     camera.position.lerp(new THREE.Vector3(cx, cy, cz), started ? 0.16 : 1);
     camera.lookAt(focus);
   }
@@ -2021,6 +2676,7 @@ function animate() {
   if (window._swingSeats) for (const s of window._swingSeats)
     s.rotation.x = Math.sin(t * 1.5 + s.userData.phase) * 0.34;
 
+  updateLocationChip(performance.now());
   renderer.render(scene, camera);
 }
 animate();
